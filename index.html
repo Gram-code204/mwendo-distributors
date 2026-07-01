@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mwendo">
+<meta name="theme-color" content="#b45309">
+<title>Mwendo Foods Distributors — Management System</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --p:#92400e;--pm:#b45309;--pl:#d97706;
+  --g:#0284c7;--gl:#38bdf8;
+  --cream:#fdf8f0;--white:#fff;
+  --s1:#f6f8f7;--s2:#e8eceb;--s3:#cdd6d3;
+  --t1:#10211d;--t2:#566;--t3:#9aa6a2;
+  --err:#c0392b;--ok:#1a8f5a;--inf:#1565c0;--warn:#d97706;
+  --rd:10px;--sh:0 2px 12px rgba(0,0,0,.09);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--cream);color:var(--t1);min-height:100vh;font-size:14px;-webkit-tap-highlight-color:transparent}
+input,select,textarea,button{font-family:inherit}
+
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+
+#screen-setup,#screen-login{align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#78350f,#b45309)}
+.setup-box,.login-card{background:white;border-radius:16px;padding:30px;max-width:460px;width:100%;box-shadow:0 12px 50px rgba(0,0,0,.3)}
+.setup-box{max-width:520px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.brand-mark{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,#b45309,#d97706);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 14px rgba(180,83,9,.4)}
+.brand-mark svg{width:30px;height:30px}
+.brand-name{font-size:19px;font-weight:800;color:var(--p);letter-spacing:-.3px}
+.brand-sub{font-size:11px;color:var(--t3);margin-top:1px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.steps{margin:16px 0;padding:14px 16px;background:var(--s1);border-radius:10px;border-left:4px solid var(--pl)}
+.steps p{font-size:12.5px;color:var(--t2);margin-bottom:6px;line-height:1.55}
+.steps code{font-family:monospace;font-size:12px;background:#fff;padding:1px 5px;border-radius:3px;border:1px solid var(--s3)}
+
+.login-header{text-align:center;margin-bottom:24px}
+.login-mark{width:74px;height:74px;border-radius:20px;background:linear-gradient(135deg,#b45309,#d97706);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 6px 20px rgba(180,83,9,.4)}
+.login-mark svg{width:42px;height:42px}
+.login-name{font-size:19px;font-weight:800;color:var(--p)}
+.login-sub{font-size:12px;color:var(--t3);margin-top:3px}
+.login-tabs{display:flex;border-bottom:2px solid var(--s2);margin-bottom:20px}
+.login-tab{flex:1;padding:9px;text-align:center;font-size:13px;font-weight:600;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:.2s}
+.login-tab.on{color:var(--p);border-bottom-color:var(--p)}
+.pending-msg{text-align:center;padding:24px 16px;color:var(--t2)}
+.pending-msg .big{font-size:40px;margin-bottom:8px}
+
+.fl{margin-bottom:13px}
+.fl label{display:block;font-size:12px;font-weight:600;color:var(--t2);margin-bottom:5px}
+.fl input,.fl select,.fl textarea{width:100%;padding:11px 12px;border:1.5px solid var(--s3);border-radius:9px;font-size:14px;background:#fff;transition:border .15s}
+.fl input:focus,.fl select:focus,.fl textarea:focus{outline:none;border-color:var(--pl)}
+.fl textarea{resize:vertical;min-height:62px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+.btn{border:none;border-radius:9px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-p{background:var(--pm);color:#fff}.btn-p:hover{background:var(--p)}
+.btn-g{background:var(--g);color:#fff}
+.btn-s{background:var(--s2);color:var(--t1)}.btn-s:hover{background:var(--s3)}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-d{background:#fbeaea;color:var(--err)}.btn-d:hover{background:#f5d5d5}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:7px}
+.btn-block{width:100%;justify-content:center}
+
+.alert{padding:10px 13px;border-radius:8px;font-size:13px;margin-bottom:12px;display:none}
+.alert.on{display:block}
+.alert-err{background:#fbeaea;color:var(--err)}
+.alert-ok{background:#e6f6ee;color:var(--ok)}
+
+/* APP SHELL */
+#screen-app{background:var(--cream)}
+.app-head{background:linear-gradient(135deg,#78350f,#b45309);color:#fff;padding:11px 16px;display:flex;align-items:center;gap:11px;position:sticky;top:0;z-index:30;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.ah-mark{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex:none}
+.ah-mark svg{width:22px;height:22px}
+.ah-title{font-size:15px;font-weight:800;line-height:1.1}
+.ah-meta{font-size:11px;opacity:.8}
+.ah-spacer{flex:1}
+.ah-badge{font-size:11px;font-weight:700;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:20px}
+.ah-badge.role-md{background:linear-gradient(135deg,#1f6feb,#3b82f6);box-shadow:0 2px 8px rgba(31,111,235,.45)}
+.btn-logout{background:rgba(255,255,255,.16);color:#fff;border:none;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+
+#inact-banner{display:none;background:var(--warn);color:#fff;text-align:center;padding:8px;font-size:13px;cursor:pointer}
+
+.tab-nav{display:flex;gap:4px;overflow-x:auto;background:#fff;padding:8px 10px;border-bottom:1px solid var(--s2);position:sticky;top:58px;z-index:20;-webkit-overflow-scrolling:touch}
+.tab-nav::-webkit-scrollbar{height:0}
+.atab{flex:none;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px;transition:.15s}
+.atab.on{background:var(--pm);color:#fff}
+.atab.hidden{display:none}
+.atab .dot{background:var(--err);color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:1px 6px;min-width:18px;text-align:center}
+
+.wrap{padding:16px;max-width:1100px;margin:0 auto;width:100%}
+.panel{display:none;animation:fade .2s}
+.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.sec-title{font-size:16px;font-weight:800;color:var(--p);margin-bottom:3px}
+.sec-sub{font-size:12px;color:var(--t3);margin-bottom:14px}
+
+.card{background:#fff;border-radius:14px;padding:18px;box-shadow:var(--sh);margin-bottom:16px}
+.card-h{font-size:14px;font-weight:700;color:var(--t1);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:11px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:13px;padding:14px 15px;box-shadow:var(--sh);border-left:4px solid var(--pl)}
+.kpi.gr{border-color:var(--ok)}.kpi.bl{border-color:var(--g)}.kpi.gd{border-color:var(--warn)}
+.kpi.rd{border-color:var(--err)}.kpi.or{border-color:var(--warn)}.kpi.pu{border-color:#7c3aed}.kpi.tl{border-color:var(--pl)}
+.kpi-label{font-size:11px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.kpi-val{font-size:21px;font-weight:800;margin-top:5px;color:var(--t1);line-height:1.1}
+.kpi-val.pos{color:var(--ok)}.kpi-val.neg{color:var(--err)}.kpi-val.blu{color:var(--g)}.kpi-val.gld{color:var(--warn)}.kpi-val.pur{color:#7c3aed}.kpi-val.tlc{color:var(--pm)}
+.kpi-sub{font-size:11px;color:var(--t3);margin-top:4px}
+.kpi.clk{cursor:pointer}.kpi.clk:active{transform:scale(.98)}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:9px 10px;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid var(--s2);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--s1);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.tot td{font-weight:800;border-top:2px solid var(--s2);background:var(--s1)}
+.empty{text-align:center;color:var(--t3);padding:24px!important;font-style:italic}
+.lowrow{background:#fff7ed}
+.outrow{background:#fdecea}
+
+.itag{background:var(--s1);border:1px solid var(--s2);color:var(--p);padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.bd{padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap}
+.bg-g{background:#e6f6ee;color:var(--ok)}.bg-r{background:#fbeaea;color:var(--err)}.bg-b{background:#e7f0fe;color:var(--g)}.bg-gr{background:var(--s2);color:var(--t2)}.bg-o{background:#fef3e2;color:var(--warn)}
+.pill{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.p-low{background:#fef3e2;color:var(--warn)}.p-out{background:#fbeaea;color:var(--err)}.p-ok{background:#e6f6ee;color:var(--ok)}
+.s-draft{background:var(--s2);color:var(--t2);padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.s-submitted{background:#fef3e2;color:var(--warn);padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.s-settled{background:#e6f6ee;color:var(--ok);padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+
+/* role chips */
+.rc{padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+.rc-md{background:linear-gradient(135deg,#1f6feb,#3b82f6)}.rc-owner{background:#0e5e4f}.rc-manager{background:#1565c0}
+.rc-pharmacist{background:#0e7c66}.rc-cashier{background:#7c3aed}.rc-stock{background:#b45309}.rc-accountant{background:#0891b2}.rc-viewer{background:#566}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(10,30,25,.55);display:none;align-items:flex-start;justify-content:center;z-index:60;padding:18px;overflow-y:auto}
+.modal.on{display:flex}
+.modal-box{background:#fff;border-radius:16px;padding:22px;max-width:560px;width:100%;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.modal-h{font-size:16px;font-weight:800;color:var(--p);margin-bottom:16px}
+.modal-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+
+/* SELL / POS */
+.med-search-list{max-height:280px;overflow-y:auto;border:1.5px solid var(--s2);border-radius:10px;margin-top:8px}
+.med-opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--s1);cursor:pointer}
+.med-opt:last-child{border-bottom:none}
+.med-opt:hover{background:var(--s1)}
+.med-opt .mo-name{font-weight:700;font-size:13px}
+.med-opt .mo-meta{font-size:11px;color:var(--t3)}
+.med-opt .mo-price{margin-left:auto;font-weight:800;color:var(--pm);font-size:13px;white-space:nowrap}
+.cart-qty{width:54px;padding:6px;border:1.5px solid var(--s3);border-radius:7px;text-align:center;font-size:13px}
+.cart-price{width:84px;padding:6px;border:1.5px solid var(--s3);border-radius:7px;text-align:right;font-size:13px}
+.tot-box{background:var(--s1);border-radius:12px;padding:14px 16px;margin-top:12px}
+.tot-row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0}
+.tot-row.big{font-size:18px;font-weight:800;color:var(--p);border-top:2px solid var(--s2);margin-top:6px;padding-top:10px}
+
+.flag{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.note{font-size:12px;color:var(--t2);background:var(--s1);border-left:3px solid var(--pl);padding:9px 12px;border-radius:7px;margin-bottom:12px;line-height:1.5}
+
+.role-card{background:var(--s1);border-radius:10px;padding:12px;border:1px solid var(--s2)}
+.role-card h4{font-size:13px;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.role-card p{font-size:11.5px;color:var(--t2);line-height:1.5}
+
+.perm-grid{overflow-x:auto}
+.perm-grid table{font-size:12px}
+.perm-grid th{font-size:10px}
+.perm-grid input[type=checkbox]{width:17px;height:17px;cursor:pointer;accent-color:var(--pm)}
+
+.chip-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.chip{background:var(--s1);border:1px solid var(--s2);border-radius:20px;padding:5px 11px;font-size:12px;display:flex;align-items:center;gap:7px}
+.chip b{color:var(--pm)}
+.chip .x{cursor:pointer;color:var(--err);font-weight:800}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:90;opacity:0;pointer-events:none;transition:.25s}
+.toast.on{opacity:1;bottom:30px}
+.toast.err{background:var(--err)}
+
+
+.barcode-btn{background:var(--pm);color:#fff;border:none;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.barcode-btn:hover{background:var(--p)}
+.scan-indicator{display:none;background:#e6f6ee;border:1.5px solid var(--ok);color:var(--ok);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;margin-top:6px}
+.scan-indicator.on{display:block}
+@media(max-width:560px){
+  .row3{grid-template-columns:1fr 1fr}
+  .kpi-val{font-size:18px}
+  .wrap{padding:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN (first run / paste Firebase config) -->
+<div id="screen-setup" class="screen">
+  <div class="setup-box">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M2 7h20l-1.5 10H3.5L2 7z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M2 7l2-4h16l2 4" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M9 11v4M12 11v4M15 11v4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+      <div><div class="brand-name">Mwendo Foods Distributors</div><div class="brand-sub">Distribution System · Setup</div></div>
+    </div>
+    <p style="font-size:13px;color:var(--t2);margin:8px 0 4px">Connect this app to your own Firebase database. You only do this once per device.</p>
+    <div class="steps">
+      <p>1. Go to <strong>console.firebase.google.com</strong> → create a new project (e.g. <code>kagophar</code>).</p>
+      <p>2. Enable <strong>Authentication → Email/Password</strong>, and create a <strong>Firestore Database</strong> (test mode is fine to start).</p>
+      <p>3. Project settings → "Your apps" → Web app → copy the config values below.</p>
+    </div>
+    <div class="alert alert-err" id="setup-err"></div>
+    <div class="fl"><label>API Key</label><input id="cfg-api" placeholder="AIza..."></div>
+    <div class="fl"><label>Auth Domain</label><input id="cfg-auth" placeholder="your-project.firebaseapp.com"></div>
+    <div class="row2">
+      <div class="fl"><label>Project ID</label><input id="cfg-proj" placeholder="your-project"></div>
+      <div class="fl"><label>Storage Bucket</label><input id="cfg-bucket" placeholder="your-project.appspot.com"></div>
+    </div>
+    <div class="row2">
+      <div class="fl"><label>Messaging Sender ID</label><input id="cfg-sender" placeholder="000000000000"></div>
+      <div class="fl"><label>App ID</label><input id="cfg-appid" placeholder="1:000:web:abc"></div>
+    </div>
+    <button class="btn btn-p btn-block" style="margin-top:6px" onclick="saveConfig()">Connect to Firebase &rarr;</button>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="screen-login" class="screen">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M2 7h20l-1.5 10H3.5L2 7z" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M2 7l2-4h16l2 4" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 11v4M12 11v4M15 11v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <div class="login-name">Mwendo Foods Distributors Ltd</div>
+      <div class="login-sub">Food Distribution &amp; Inventory System</div>
+    </div>
+    <div id="login-forms">
+      <div class="login-tabs">
+        <div class="login-tab on" id="lt-login" onclick="switchAuth('login')">Sign In</div>
+        <div class="login-tab" id="lt-reg" onclick="switchAuth('register')">Register</div>
+      </div>
+      <div class="alert alert-err" id="auth-err"></div>
+      <div class="alert alert-ok" id="auth-ok"></div>
+      <div id="form-login">
+        <div class="fl"><label>Email</label><input id="li-email" type="email" autocomplete="username" placeholder="you@example.com"></div>
+        <div class="fl"><label>Password</label><input id="li-pass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+        <button class="btn btn-p btn-block" onclick="doLogin()">Sign In</button>
+        <p style="font-size:12px;color:var(--t3);margin-top:10px;text-align:center;cursor:pointer" onclick="resetPw()">Forgot password?</p>
+      </div>
+      <div id="form-register" style="display:none">
+        <div class="fl"><label>Full Name</label><input id="rg-name" placeholder="e.g. Jean Bosco"></div>
+        <div class="fl"><label>Email</label><input id="rg-email" type="email" placeholder="you@example.com"></div>
+        <div class="fl"><label>Password (min 6)</label><input id="rg-pass" type="password" placeholder="••••••••"></div>
+        <button class="btn btn-p btn-block" onclick="doRegister()">Create Account</button>
+      </div>
+    </div>
+    <div id="form-pending" style="display:none">
+      <div class="pending-msg">
+        <div class="big">⏳</div>
+        <p style="font-weight:700;color:var(--p);margin-bottom:6px">Awaiting Role Assignment</p>
+        <p style="font-size:13px">Your account is created. The Managing Director needs to assign your access role before you can use the system.</p>
+        <button class="btn btn-s" style="margin-top:14px" onclick="auth.signOut()">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="screen-app" class="screen">
+  <div class="app-head">
+    <div class="ah-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M2 7h20l-1.5 10H3.5L2 7z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M2 7l2-4h16l2 4" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M9 11v4M12 11v4M15 11v4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+    <div><div class="ah-title">Mwendo Foods Distributors</div><div class="ah-meta" id="ah-meta">Welcome</div></div>
+    <div class="ah-spacer"></div>
+    <div class="ah-badge" id="ah-badge">—</div>
+    <button class="btn-logout" onclick="doLogout()">Sign Out</button>
+  </div>
+  <div id="inact-banner" onclick="resetInactTimer();this.style.display='none'">⚠️ You will be signed out soon for inactivity. Tap to stay.</div>
+
+  <div class="tab-nav" id="tab-nav">
+    <div class="atab on" data-p="dashboard">📊 Dashboard</div>
+    <div class="atab" data-p="sell">🛒 Sell</div>
+    <div class="atab" data-p="inventory">📦 Inventory <span class="dot" id="tab-low-dot" style="display:none">0</span></div>
+    <div class="atab" data-p="requests">📝 Reorders <span class="dot" id="tab-req-dot" style="display:none">0</span></div>
+    <div class="atab" data-p="expenses">💸 Expenses</div>
+    <div class="atab" data-p="factures">🧾 Invoices</div>
+    <div class="atab" data-p="bank">🏦 Cash &amp; Bank</div>
+    <div class="atab" data-p="reports">📈 Reports</div>
+    <div class="atab" data-p="users">👥 Users</div>
+    <div class="atab" data-p="settings">⚙️ Settings</div>
+  </div>
+
+  <div class="wrap">
+
+  <!-- DASHBOARD -->
+  <div class="panel on" id="p-dashboard">
+    <div class="sec-title">Dashboard</div>
+    <div class="sec-sub" id="dash-month">This month</div>
+    <div class="kpis" id="dash-kpis"></div>
+    <div class="card">
+      <div class="card-h">Sales vs Expenses (last 6 months)</div>
+      <div style="height:240px"><canvas id="ch-trend"></canvas></div>
+    </div>
+    <div class="row2" style="gap:16px;align-items:start">
+      <div class="card">
+        <div class="card-h">Sales by Payer (this month)</div>
+        <div style="height:220px"><canvas id="ch-payer"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-h">⚠️ Low / Out of Stock</div>
+        <div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Stock</th><th>Reorder</th><th></th></tr></thead><tbody id="dash-low"></tbody></table></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">⏳ Expiring Soon / Expired</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Stock</th><th>Expiry</th><th>Status</th><th></th></tr></thead><tbody id="dash-expiry"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h">🔥 Most Requested Products</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Times asked</th><th>Status</th><th>Last asked</th></tr></thead><tbody id="dash-req"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h">Outstanding Account Receivables</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Account</th><th>Invoiced</th><th>Received</th><th>Outstanding</th></tr></thead><tbody id="dash-recv"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h">Recent Activity</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Detail</th><th>Amount</th></tr></thead><tbody id="dash-recent"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- SELL / POS -->
+  <div class="panel" id="p-sell">
+    <div class="sec-title">Sell Products</div>
+    <div class="sec-sub">Build a sale, set quantities and prices — stock is deducted automatically.</div>
+    <div class="card">
+      <div class="row3">
+        <div class="fl"><label>Date</label><input id="sl-date" type="date"></div>
+        <div class="fl"><label>Payer</label>
+          <select id="sl-payer" onchange="onPayerChange()"><option value="private">Walk-in (cash)</option><option value="insurance">Wholesale Account</option></select>
+        </div>
+        <div class="fl" id="sl-ins-wrap" style="display:none"><label>Account / Customer</label><select id="sl-ins" onchange="onInsChange()"></select></div>
+      </div>
+      <div class="row2">
+        <div class="fl"><label>Customer name (optional)</label><input id="sl-cust" placeholder="e.g. walk-in"></div>
+        <div class="fl" id="sl-cov-wrap" style="display:none"><label>Discount (%)</label><input id="sl-cov" type="number" min="0" max="100" oninput="renderCart()"></div>
+      </div>
+      <div class="fl" style="margin-bottom:6px">
+        <label>Add product — type name or scan barcode</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="sl-search" placeholder="Search by name or scan barcode…" oninput="renderMedSearch()" autocomplete="off" style="flex:1">
+          <button class="barcode-btn" onclick="toggleBarcodeMode()" id="scan-btn" title="Toggle barcode scanner mode">📷 Scan</button>
+        </div>
+        <div class="scan-indicator" id="scan-indicator">📡 Barcode scanner active — scan any product barcode</div>
+      </div>
+      <div class="med-search-list" id="sl-results"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">Current Sale</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Qty</th><th>Unit Price</th><th>Total</th><th></th></tr></thead><tbody id="cart-body"></tbody></table></div>
+      <div class="tot-box" id="cart-totals"></div>
+      <div class="fl" style="margin-top:12px"><label>Sale notes (optional)</label><input id="sl-notes" placeholder="optional"></div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="btn btn-ok" style="flex:1" onclick="completeSale()">✓ Complete Sale</button>
+        <button class="btn btn-s" onclick="clearCart()">Clear</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">Today's Sales</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Time</th><th>Channel</th><th>Items</th><th>Total</th><th>Cash</th><th>By</th><th></th></tr></thead><tbody id="sell-today"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- INVENTORY -->
+  <div class="panel" id="p-inventory">
+    <div class="sec-title">Inventory</div>
+    <div class="sec-sub">All products, stock levels, and pricing. Scan barcode or search by name.</div>
+    <div class="kpis" id="inv-kpis"></div>
+    <div class="card">
+      <div class="card-h">
+        Medicines
+        <span style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-s sm" onclick="openStockIn()">📦 Receive Stock</button>
+          <button class="btn btn-p sm" onclick="openMedModal()">+ Add Medicine</button>
+        </span>
+      </div>
+      <div class="row3" style="margin-bottom:12px">
+        <div class="fl" style="margin:0"><label>Search / Barcode</label><input id="inv-search" placeholder="name or barcode…" oninput="renderInventory()"></div>
+        <div class="fl" style="margin:0"><label>Category</label><select id="inv-cat" onchange="renderInventory()"><option value="">All</option></select></div>
+        <div class="fl" style="margin:0"><label>Filter</label><select id="inv-flt" onchange="renderInventory()"><option value="">All medicines</option><option value="low">Low / out of stock</option><option value="out">Out of stock only</option><option value="hidden">Hidden / inactive</option><option value="expiring">Expiring soon / expired</option></select></div>
+      </div>
+      <div class="tbl-wrap"><table><thead><tr><th>Product</th><th>Group</th><th>Stock</th><th>Purchase Price</th><th>Selling Price</th><th>Barcode/SKU</th><th></th></tr></thead><tbody id="inv-body"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h">Recent Stock Received</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Medicine</th><th>Qty</th><th>Unit Cost</th><th>Total</th><th>Supplier</th><th>By</th><th></th></tr></thead><tbody id="stockin-body"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- REQUESTS -->
+  <div class="panel" id="p-requests">
+    <div class="sec-title">Reorder Requests</div>
+    <div class="sec-sub">Products requested by customers or flagged for reorder. Ranked by demand so you know what to source next.</div>
+    <div class="card">
+      <div class="card-h">Reorder List <button class="btn btn-p sm" onclick="openReqModal()">+ Add Item</button></div>
+      <div class="note">When a product is requested again, tap <b>+1</b> to bump its demand count. Mark <b>Ordered</b> once you've placed a purchase order, and <b>Stocked</b> when the delivery arrives.</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Times asked</th><th>Status</th><th>Last asked</th><th>Notes</th><th></th></tr></thead><tbody id="req-body"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- EXPENSES -->
+  <div class="panel" id="p-expenses">
+    <div class="sec-title">Expenses</div>
+    <div class="sec-sub">Record every outflow: rent, salaries, transport, utilities, supplies.</div>
+    <div class="card">
+      <div class="card-h">Record Expense</div>
+      <div class="alert alert-ok" id="exp-ok"></div>
+      <div class="row3">
+        <div class="fl"><label>Date</label><input id="ex-date" type="date"></div>
+        <div class="fl"><label>Category</label><select id="ex-cat"></select></div>
+        <div class="fl"><label>Amount (UGX)</label><input id="ex-amount" type="number" min="0"></div>
+      </div>
+      <div class="row2">
+        <div class="fl"><label>Vendor / Paid to</label><input id="ex-vendor"></div>
+        <div class="fl"><label>Description</label><input id="ex-desc"></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-p" onclick="saveExp()">Save Expense</button>
+        <button class="btn btn-s" onclick="clearExp()">Clear</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">Expenses <span><input id="exp-view-date" type="date" onchange="renderExpList()" style="padding:6px;border:1.5px solid var(--s3);border-radius:7px"> <button class="btn btn-s sm" onclick="document.getElementById('exp-view-date').value='';renderExpList()">All</button></span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Vendor</th><th>Description</th><th>Amount</th><th>By</th><th></th></tr></thead><tbody id="exp-body"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- FACTURES -->
+  <div class="panel" id="p-factures">
+    <div class="sec-title">Customer Invoices</div>
+    <div class="sec-sub">Invoices issued to wholesale customers and businesses, and payments received.</div>
+    <div class="card">
+      <div class="card-h">📊 Invoice / Account Statement (Excel)</div>
+      <p style="font-size:13px;color:var(--t2);margin:0 0 12px">Generate a detailed statement for a wholesale account — all transactions, dates, products, quantities, amounts, discounts and totals.</p>
+      <div class="row3">
+        <div class="fl" style="margin:0"><label>Account</label><select id="cl-ins"></select></div>
+        <div class="fl" style="margin:0"><label>From</label><input id="cl-from" type="date"></div>
+        <div class="fl" style="margin:0"><label>To</label><input id="cl-to" type="date"></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-p" onclick="exportClaim()">⬇ Download Excel statement</button>
+        <button class="btn btn-s" onclick="exportClaim(true)">⬇ Download CSV</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">Factures <button class="btn btn-p sm" onclick="openFacModal()">+ Create Invoice</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Insurance</th><th>Period</th><th>Billed</th><th>Received</th><th>Deducted</th><th>Outstanding</th><th>Status</th><th></th></tr></thead><tbody id="fac-body"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- BANK -->
+  <div class="panel" id="p-bank">
+    <div class="sec-title">Cash &amp; Bank</div>
+    <div class="sec-sub">Every movement of money. Cash sales and insurance payments land here automatically.</div>
+    <div class="kpis" id="bank-kpis"></div>
+    <div class="card">
+      <div class="card-h">Transactions
+        <span style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-s sm" onclick="openSettingBalance()">Set Opening Balance</button>
+          <button class="btn btn-p sm" onclick="openBankModal()">+ Record Transaction</button>
+        </span>
+      </div>
+      <div style="margin-bottom:10px"><input id="bk-view-date" type="date" onchange="renderBankFiltered()" style="padding:6px;border:1.5px solid var(--s3);border-radius:7px"> <button class="btn btn-s sm" onclick="document.getElementById('bk-view-date').value='';renderBankFiltered()">Show All</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>In</th><th>Out</th><th>By</th><th></th></tr></thead><tbody id="bank-body"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="panel" id="p-reports">
+    <div class="sec-title">Reports</div>
+    <div class="sec-sub">Profit, sales, expenses and demand over any period.</div>
+    <div class="card">
+      <div class="row3" style="align-items:end">
+        <div class="fl" style="margin:0"><label>From</label><input id="rf-from" type="date"></div>
+        <div class="fl" style="margin:0"><label>To</label><input id="rf-to" type="date"></div>
+        <div style="display:flex;gap:8px"><button class="btn btn-p sm" onclick="applyFilter()">Apply</button><button class="btn btn-s sm" onclick="setMonth()">Month</button><button class="btn btn-s sm" onclick="setYear()">Year</button></div>
+      </div>
+    </div>
+    <div class="kpis" id="rep-kpis"></div>
+    <div class="card">
+      <div class="card-h">Sales by Channel / Account</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Channel</th><th>Sales</th><th>Revenue</th><th>Cost</th><th>Gross Profit</th></tr></thead><tbody id="rep-payer"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h">Top Selling Medicines</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Qty sold</th><th>Revenue</th><th>Gross Profit</th></tr></thead><tbody id="rep-top"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h">Expenses by Category</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Category</th><th>Count</th><th>Amount</th></tr></thead><tbody id="rep-exp"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- USERS -->
+  <div class="panel" id="p-users">
+    <div class="sec-title">Users &amp; Roles</div>
+    <div class="sec-sub">Assign each staff member a role. The first account ever created is the Managing Director.</div>
+    <div class="card">
+      <div class="card-h">Role Guide</div>
+      <div id="role-guide" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px"></div>
+    </div>
+    <div class="card">
+      <div class="card-h">Pending Approval</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Assign Role</th></tr></thead><tbody id="users-pending"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h">Active Users</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody id="users-active"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="panel" id="p-settings">
+    <div class="sec-title">Settings</div>
+    <div class="sec-sub">Configure insurers, categories and permissions.</div>
+    <div class="card">
+      <div class="card-h">Wholesale Accounts &amp; Discounts</div>
+      <div class="note">Discount % applied to this wholesale account. You can override per sale.</div>
+      <div class="row3" style="align-items:end">
+        <div class="fl" style="margin:0"><label>Account Name</label><input id="set-ins-name" placeholder="e.g. KAMPALA WHOLESALERS"></div>
+        <div class="fl" style="margin:0"><label>Discount %</label><input id="set-ins-cov" type="number" min="0" max="100" value="0"></div>
+        <button class="btn btn-p" onclick="addIns()">+ Add</button>
+      </div>
+      <div class="chip-list" id="ins-chips"></div>
+    </div>
+    <div class="card">
+      <div class="card-h">Product Groups</div>
+      <div style="display:flex;gap:10px;align-items:end"><div class="fl" style="margin:0;flex:1"><label>New group</label><input id="set-mcat" placeholder="e.g. BEVERAGES"></div><button class="btn btn-p" onclick="addMedCat()">+ Add</button></div>
+      <div class="chip-list" id="mcat-chips"></div>
+    </div>
+    <div class="card">
+      <div class="card-h">Expense Categories</div>
+      <div style="display:flex;gap:10px;align-items:end"><div class="fl" style="margin:0;flex:1"><label>New category</label><input id="set-ecat" placeholder="e.g. Fuel"></div><button class="btn btn-p" onclick="addExpCat()">+ Add</button></div>
+      <div class="chip-list" id="ecat-chips"></div>
+    </div>
+    <div class="card">
+      <div class="card-h">Permission Manager</div>
+      <p style="font-size:13px;color:var(--t2);margin-bottom:14px">Control exactly what each role can see and do. Changes take effect immediately for all users. (Managing Director always has full access.)</p>
+      <div class="perm-grid" id="perm-grid"></div>
+    </div>
+    <div class="card">
+      <div class="card-h">Data &amp; Connection</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-g" onclick="exportAll()">Export All Data (JSON)</button>
+        <button class="btn btn-s" onclick="reconfigure()">Reconfigure Firebase</button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /wrap -->
+</div>
+
+<!-- MODALS -->
+<div class="modal" id="modal-med">
+  <div class="modal-box">
+    <div class="modal-h" id="med-modal-title">Add Product</div>
+    <div class="row2">
+      <div class="fl"><label>Name *</label><input id="m-name" placeholder="e.g. SUGAR - KAKIRA (50KGS)"></div>
+      <div class="fl"><label>Barcode / SKU</label><input id="m-generic" placeholder="e.g. 34346" id="m-barcode"></div>
+    </div>
+    <div class="row3">
+      <div class="fl"><label>Category</label><select id="m-cat"></select></div>
+      <div class="fl"><label>Unit</label><input id="m-unit" placeholder="kg, bag, bottle, bar…"></div>
+      <div class="fl"><label>Reorder level</label><input id="m-reorder" type="number" min="0" placeholder="e.g. 20"></div>
+    </div>
+    <div class="row3">
+      <div class="fl"><label>Current stock</label><input id="m-stock" type="number" min="0" placeholder="0"></div>
+      <div class="fl"><label>Purchase Price (UGX)</label><input id="m-cost" type="number" min="0"></div>
+      <div class="fl"><label>Selling Price (UGX)</label><input id="m-private" type="number" min="0"></div>
+    </div>
+    <div class="fl"><label>Wholesale account prices (optional overrides per account)</label><div id="m-ins-prices" class="row2"></div></div>
+    <div class="row3">
+      <div class="fl"><label>Expiry date (if applicable)</label><input id="m-expiry" type="date"></div>
+      <div class="fl"><label>Shelf / location (optional)</label><input id="m-location" placeholder="e.g. Shelf A3, Fridge"></div>
+      <div class="fl"><label>Supplier (optional)</label><input id="m-supplier"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-s" onclick="closeModal('modal-med')">Cancel</button>
+      <button class="btn btn-p" onclick="saveMed()">Save Medicine</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-stockin">
+  <div class="modal-box">
+    <div class="modal-h">Receive Stock / Delivery</div>
+    <div class="fl"><label>Medicine</label><select id="si-med"></select></div>
+    <div class="row3">
+      <div class="fl"><label>Date</label><input id="si-date" type="date"></div>
+      <div class="fl"><label>Quantity received</label><input id="si-qty" type="number" min="0"></div>
+      <div class="fl"><label>Unit cost (UGX)</label><input id="si-cost" type="number" min="0"></div>
+    </div>
+    <div class="row3">
+      <div class="fl"><label>Supplier</label><input id="si-supplier"></div>
+      <div class="fl"><label>Invoice / Ref</label><input id="si-ref"></div>
+      <div class="fl"><label>Expiry date (this batch)</label><input id="si-expiry" type="date"></div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:8px"><input type="checkbox" id="si-updatecost" checked style="width:17px;height:17px"> Update the medicine's cost price to this unit cost</label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:8px"><input type="checkbox" id="si-paynow" style="width:17px;height:17px"> Record payment now as a cash/bank outflow</label>
+    <div class="modal-foot">
+      <button class="btn btn-s" onclick="closeModal('modal-stockin')">Cancel</button>
+      <button class="btn btn-p" onclick="saveStockIn()">Add to Stock</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-dispose">
+  <div class="modal-box">
+    <div class="modal-h">Dispose / Write-off Stock</div>
+    <p id="disp-name" style="font-weight:700;margin:0 0 10px"></p>
+    <div class="row3">
+      <div class="fl"><label>Quantity to remove</label><input id="disp-qty" type="number" min="0" oninput="dispTotal()"></div>
+      <div class="fl"><label>Cost per unit (UGX)</label><input id="disp-cost" type="number" min="0" oninput="dispTotal()"></div>
+      <div class="fl"><label>Reason</label><select id="disp-reason"><option>Expired</option><option>Damaged</option><option>Lost</option><option>Other</option></select></div>
+    </div>
+    <p style="font-size:13px;color:var(--t2);margin:4px 0 0">This is money already spent on stock now thrown away. It will be removed from stock and recorded as an expense (category “Stock write-off”): <b id="disp-total">UGX 0</b></p>
+    <div class="modal-foot">
+      <button class="btn btn-s" onclick="closeModal('modal-dispose')">Cancel</button>
+      <button class="btn btn-d" onclick="disposeStock()">Remove &amp; Record Loss</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-req">
+  <div class="modal-box">
+    <div class="modal-h">Add Requested Medicine</div>
+    <div class="fl"><label>Medicine name *</label><input id="rq-name" placeholder="e.g. Insulin glargine"></div>
+    <div class="fl"><label>Notes (who asked, brand, dose…)</label><input id="rq-notes"></div>
+    <p style="font-size:12px;color:var(--t2)">If the medicine is already on the list, this will just add +1 to its demand count.</p>
+    <div class="modal-foot">
+      <button class="btn btn-s" onclick="closeModal('modal-req')">Cancel</button>
+      <button class="btn btn-p" onclick="saveReq()">Add</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-fac">
+  <div class="modal-box">
+    <div class="modal-h" id="fac-modal-title">Create Invoice</div>
+    <div class="alert alert-ok" id="fac-ok"></div>
+    <div class="fl"><label>Insurance</label><select id="fm-ins"></select></div>
+    <div class="row2">
+      <div class="fl"><label>Period from</label><input id="fm-from" type="date"></div>
+      <div class="fl"><label>Period to</label><input id="fm-to" type="date"></div>
+    </div>
+    <div class="fl"><label>Total billed (UGX)</label><input id="fm-amount" type="number" min="0"></div>
+    <div class="fl"><label>Status</label><select id="fm-status"><option value="draft">Draft</option><option value="submitted">Submitted</option></select></div>
+    <div class="fl"><label>Notes</label><input id="fm-notes"></div>
+    <div class="modal-foot">
+      <button class="btn btn-s" onclick="closeModal('modal-fac')">Cancel</button>
+      <button class="btn btn-p" onclick="saveFac()">Save Facture</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-pay">
+  <div class="modal-box">
+    <div class="modal-h">Record Customer Payment</div>
+    <div id="pay-info" class="note"></div>
+    <div class="row2">
+      <div class="fl"><label>Date</label><input id="py-date" type="date"></div>
+      <div class="fl"><label>Amount received (UGX)</label><input id="py-amount" type="number" min="0"></div>
+    </div>
+    <div class="row2">
+      <div class="fl"><label>Deduction (if any)</label><input id="py-deduct" type="number" min="0" value="0"></div>
+      <div class="fl"><label>Deduction reason</label><input id="py-reason"></div>
+    </div>
+    <div class="fl"><label>Reference</label><input id="py-ref"></div>
+    <div class="fl"><label>Status</label><select id="py-status"><option value="submitted">Submitted (partial)</option><option value="settled">Settled (closed)</option></select></div>
+    <div class="modal-foot">
+      <button class="btn btn-s" onclick="closeModal('modal-pay')">Cancel</button>
+      <button class="btn btn-ok" onclick="savePay(false)">Record → Bank</button>
+      <button class="btn btn-p" onclick="savePay(true)">Settle &amp; Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-bank">
+  <div class="modal-box">
+    <div class="modal-h">Record Transaction</div>
+    <div class="alert alert-ok" id="bank-ok"></div>
+    <div class="row2">
+      <div class="fl"><label>Date</label><input id="bk-date" type="date"></div>
+      <div class="fl"><label>Type</label><select id="bk-type" onchange="onBankType()"><option value="credit">Money In (credit)</option><option value="debit">Money Out (debit)</option></select></div>
+    </div>
+    <div class="row2">
+      <div class="fl"><label>Amount (UGX)</label><input id="bk-amount" type="number" min="0"></div>
+      <div class="fl"><label id="bk-cat-label">Category</label><select id="bk-cat"><option value="patient_cash">Cash deposit</option><option value="other">Other</option></select></div>
+    </div>
+    <div class="fl"><label>Description</label><input id="bk-desc"></div>
+    <div class="modal-foot">
+      <button class="btn btn-s" onclick="closeModal('modal-bank')">Cancel</button>
+      <button class="btn btn-p" onclick="saveBankTx()">Save Transaction</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-balance">
+  <div class="modal-box">
+    <div class="modal-h">Set Opening Balance</div>
+    <div class="row2">
+      <div class="fl"><label>Opening balance (UGX)</label><input id="ob-amount" type="number"></div>
+      <div class="fl"><label>As of date</label><input id="ob-date" type="date"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-s" onclick="closeModal('modal-balance')">Cancel</button>
+      <button class="btn btn-p" onclick="saveOpeningBalance()">Set Balance</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* ============================================================
+   MWENDO FOODS DISTRIBUTORS — single-file management system
+   ============================================================ */
+
+/* ----- OPTIONAL: hardcode your Firebase config here -----
+   Leave as null to use the on-screen Setup form (recommended for first run).
+   Once you have your pharmacy's Firebase project, paste the config object here
+   and the Setup screen will be skipped on every device. */
+const KAGO_CFG = {
+  apiKey: "AIzaSyAB1s-lvFJrD9j1CnJHVDmbcZ2coAzJIMI",
+  authDomain: "mwendo-distributors.firebaseapp.com",
+  projectId: "mwendo-distributors",
+  storageBucket: "mwendo-distributors.firebasestorage.app",
+  messagingSenderId: "99339403877",
+  appId: "1:99339403877:web:67d2e81c8ed9fb54ec7c8c"
+};
+
+const DFLT_INS=[
+  {name:'WHOLESALE ACCOUNT A',coverage:5},
+  {name:'WHOLESALE ACCOUNT B',coverage:3}
+];
+const DFLT_MED_CAT=['SUGAR','WHEAT FLOUR','SALT','BEANS','GRAINS','FLOUR','RICE','SOAP','BAKING POWDER','COOKING OIL','PASTA & NOODLES','CHEWING GUM','BUTTER & MARGARINE','SEASONINGS','OTHER'];
+const DFLT_EXP_CAT=['Rent','Staff Salaries','Electricity','Water','Fuel & Transport','Internet & Airtime','Cleaning','Equipment & Repairs','Licenses & Fees','Bank Charges','Packaging','Loading & Labour','Administration','Other'];
+
+const FEATS=['dashboard','sell','inventory','inventory_edit','stockin','requests','expenses','factures','bank','reports','outstanding','users','canDelete'];
+const FEAT_LABELS={dashboard:'Dashboard',sell:'Sell Products',inventory:'View Inventory',inventory_edit:'Add/Edit Products & Prices',stockin:'Receive Stock',requests:'Requested Medicines',expenses:'Expenses',factures:'Factures & Payments',bank:'Cash & Bank',reports:'Reports',outstanding:'Outstanding Receivables',users:'Manage Users',canDelete:'Delete Entries'};
+
+const DFLT_PERMS={
+  owner:      {dashboard:1,sell:1,inventory:1,inventory_edit:1,stockin:1,requests:1,expenses:1,factures:1,bank:1,reports:1,outstanding:1,users:1,canDelete:1},
+  manager:    {dashboard:1,sell:1,inventory:1,inventory_edit:1,stockin:1,requests:1,expenses:1,factures:1,bank:1,reports:1,outstanding:1,users:0,canDelete:1},
+  pharmacist: {dashboard:1,sell:1,inventory:1,inventory_edit:1,stockin:1,requests:1,expenses:1,factures:0,bank:1,reports:1,outstanding:1,users:0,canDelete:0},
+  cashier:    {dashboard:0,sell:1,inventory:1,inventory_edit:0,stockin:0,requests:1,expenses:0,factures:0,bank:0,reports:0,outstanding:0,users:0,canDelete:0},
+  stock:      {dashboard:0,sell:0,inventory:1,inventory_edit:1,stockin:1,requests:1,expenses:0,factures:0,bank:0,reports:0,outstanding:0,users:0,canDelete:0},
+  accountant: {dashboard:1,sell:0,inventory:1,inventory_edit:0,stockin:0,requests:0,expenses:1,factures:1,bank:1,reports:1,outstanding:1,users:0,canDelete:0},
+  viewer:     {dashboard:1,sell:0,inventory:1,inventory_edit:0,stockin:0,requests:0,expenses:0,factures:0,bank:0,reports:1,outstanding:1,users:0,canDelete:0}
+};
+const ROLE_LABEL={md:'Managing Director',owner:'Owner',manager:'Manager',pharmacist:'Pharmacist',cashier:'Cashier',stock:'Stock Keeper',accountant:'Accountant',viewer:'Viewer'};
+const ROLE_DESC={
+  owner:'Full access to everything, including adding/removing users and deleting records \u2014 equal to the Managing Director.',
+  manager:'Runs the pharmacy day-to-day. Everything except user management; can delete entries.',
+  pharmacist:'Sells, manages stock & prices, records expenses, sees money and reports.',
+  cashier:'Processes sales and logs reorder requests.',
+  stock:'Manages inventory, receives deliveries, records reorder requests.',
+  accountant:'Expenses, factures, bank, and reports. No selling.',
+  viewer:'Read-only: dashboard, inventory and reports.'
+};
+
+const isMD=()=>U.role==='md'||U.role==='owner';
+const can=(f)=>{
+  if(U.role==='md') return true;
+  if(U.role==='owner') return true;
+  const saved=(D.settings.permissions&&D.settings.permissions[U.role])||{};
+  const defaults=DFLT_PERMS[U.role]||{};
+  const p={...defaults,...saved};
+  return p[f]===1||p[f]===true;
+};
+const canAdmin=()=>U.role&&(isMD()||U.role==='manager'||can('users'));
+
+let db,auth,app;
+let U={user:null,role:null,name:null};
+let D={meds:[],sales:[],stockin:[],requests:[],exps:[],facs:[],bankTx:[],users:[],settings:{insurances:[],medCats:[],expCats:[],lowDefault:20,openingBalance:0,openingDate:'',permissions:{}}};
+let unsubs=[];
+let cart=[];
+let facEditId=null,payFacId=null,medEditId=null;
+let fFrom=null,fTo=null;
+let chTrend=null,chPayer=null;
+
+/* helpers */
+const fmt=n=>Number(n||0).toLocaleString('en-UG',{maximumFractionDigits:0});
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtD=d=>{if(!d)return'—';try{return new Date(d+'T00:00:00').toLocaleDateString('en',{day:'2-digit',month:'short',year:'numeric'});}catch{return d;}};
+const fmtT=ts=>{try{return new Date(ts).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'});}catch{return'';}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const allIns=()=>{const m={};DFLT_INS.forEach(i=>m[i.name]=i.coverage);(D.settings.insurances||[]).forEach(i=>m[i.name]=i.coverage);return Object.keys(m).map(n=>({name:n,coverage:m[n]}));};
+const insCoverage=n=>{const f=allIns().find(i=>i.name===n);return f?f.coverage:85;};
+const allMedCat=()=>{const s=new Set([...DFLT_MED_CAT,...(D.settings.medCats||[])]);return [...s];};
+const allExpCat=()=>{const s=new Set([...DFLT_EXP_CAT,...(D.settings.expCats||[])]);return [...s];};
+const lowLevel=m=>(m.reorderLevel!=null?m.reorderLevel:(D.settings.lowDefault||20));
+const EXPIRY_SOON_DAYS=90;
+function daysToExpiry(d){if(!d)return null;try{const t=new Date(d+'T00:00:00');const n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/86400000);}catch{return null;}}
+// Batches are an append-only receipt log. Remaining quantity per batch is derived from
+// total current stock using FEFO (earliest-expiry sold/used first).
+function medBatches(m){
+  if(m&&Array.isArray(m.batches)&&m.batches.length)return m.batches;
+  if(m&&(m.stock||0)>0)return [{id:'legacy',qty:m.stock||0,expiry:m.expiry||'',cost:m.costPrice||0,received:''}];
+  return [];
+}
+function remainingBatches(m){
+  const bs=medBatches(m).map(b=>({expiry:b.expiry||'',qty:Number(b.qty)||0,cost:Number(b.cost)||0}));
+  bs.sort((a,b)=>{const ea=a.expiry||'9999-12-31',eb=b.expiry||'9999-12-31';return ea<eb?-1:ea>eb?1:0;});
+  const totalRecv=bs.reduce((s,b)=>s+b.qty,0);
+  let consumed=Math.max(0,totalRecv-(m.stock||0));
+  const out=[];
+  for(const b of bs){let rem=b.qty;if(consumed>0){const take=Math.min(consumed,rem);rem-=take;consumed-=take;}if(rem>0)out.push({expiry:b.expiry,qty:rem,cost:b.cost});}
+  const remSum=out.reduce((s,b)=>s+b.qty,0);
+  if((m.stock||0)>remSum)out.push({expiry:'',qty:(m.stock||0)-remSum,cost:(m.costPrice||0)});
+  return out;
+}
+function soonestExpiry(m){const r=remainingBatches(m).filter(b=>b.expiry);if(!r.length)return '';return r.reduce((mn,b)=>(!mn||b.expiry<mn)?b.expiry:mn,'');}
+function expiryInfo(m){const d=soonestExpiry(m);if(!d)return{state:'none'};const days=daysToExpiry(d);if(days==null)return{state:'none'};if(days<0)return{state:'expired',days,date:d};if(days<=EXPIRY_SOON_DAYS)return{state:'soon',days,date:d};return{state:'ok',days,date:d};}
+const getMed=id=>D.meds.find(m=>m.id===id);
+
+function toast(msg,err){const t=document.getElementById('toast');t.textContent=msg;t.className='toast on'+(err?' err':'');setTimeout(()=>t.className='toast'+(err?' err':''),2600);}
+
+/* ---------- SETUP / CONFIG ---------- */
+function v(id){return document.getElementById(id).value.trim();}
+function saveConfig(){
+  const cfg={apiKey:v('cfg-api'),authDomain:v('cfg-auth'),projectId:v('cfg-proj'),storageBucket:v('cfg-bucket'),messagingSenderId:v('cfg-sender'),appId:v('cfg-appid')};
+  if(!cfg.apiKey||!cfg.projectId){showErr('setup-err','Please fill in at least API Key and Project ID.');return;}
+  localStorage.setItem('kago_cfg',JSON.stringify(cfg));
+  initFB(cfg);
+}
+function reconfigure(){if(confirm('Disconnect this device from Firebase? Your data stays safe in the cloud; you will need to re-enter the config.')){localStorage.removeItem('kago_cfg');location.reload();}}
+
+function initFB(cfg){
+  try{
+    app=firebase.apps.length?firebase.apps[0]:firebase.initializeApp(cfg);
+    db=firebase.firestore();
+    auth=firebase.auth();
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+    try{db.enablePersistence({synchronizeTabs:true});}catch(e){}
+    show('screen-login');
+    auth.onAuthStateChanged(async user=>{
+      if(user){
+        U.user=user;
+        const doc=await db.collection('users').doc(user.uid).get();
+        if(!doc.exists){
+          const isFirst=(await db.collection('users').get()).empty;
+          const role=isFirst?'md':null;
+          await db.collection('users').doc(user.uid).set({email:user.email,name:user.displayName||user.email.split('@')[0],role,createdAt:Date.now()});
+          U.role=role;U.name=user.displayName||user.email.split('@')[0];
+        }else{
+          U.role=doc.data().role;U.name=doc.data().name||user.email.split('@')[0];
+        }
+        if(U.role) startApp(); else showLoginForm('pending');
+      }else{
+        U={user:null,role:null,name:null};
+        unsubs.forEach(u=>u());unsubs=[];
+        show('screen-login');showLoginForm('login');
+      }
+    });
+  }catch(e){showErr('setup-err','Firebase error: '+e.message);}
+}
+
+/* ---------- SCREENS / AUTH UI ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function switchAuth(t){document.getElementById('lt-login').classList.toggle('on',t==='login');document.getElementById('lt-reg').classList.toggle('on',t==='register');document.getElementById('form-login').style.display=t==='login'?'':'none';document.getElementById('form-register').style.display=t==='register'?'':'none';hideAlert('auth-err');hideAlert('auth-ok');}
+function showLoginForm(t){document.getElementById('login-forms').style.display=t==='pending'?'none':'';document.getElementById('form-pending').style.display=t==='pending'?'':'none';}
+function showErr(id,m){const el=document.getElementById(id);el.textContent=m;el.classList.add('on');}
+function hideAlert(id){const el=document.getElementById(id);if(el)el.classList.remove('on');}
+function showOk(id,m){const el=document.getElementById(id);if(!el)return;el.textContent=m||'✓ Saved!';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),3200);}
+
+async function doLogin(){
+  hideAlert('auth-err');
+  const email=v('li-email'),pass=document.getElementById('li-pass').value;
+  if(!email||!pass)return showErr('auth-err','Enter email and password.');
+  try{await auth.signInWithEmailAndPassword(email,pass);}
+  catch(e){showErr('auth-err',firebaseErr(e));}
+}
+async function doRegister(){
+  hideAlert('auth-err');
+  const name=v('rg-name'),email=v('rg-email'),pass=document.getElementById('rg-pass').value;
+  if(!name||!email||pass.length<6)return showErr('auth-err','Enter name, email and a password of at least 6 characters.');
+  try{
+    const cred=await auth.createUserWithEmailAndPassword(email,pass);
+    await cred.user.updateProfile({displayName:name});
+  }catch(e){showErr('auth-err',firebaseErr(e));}
+}
+async function resetPw(){
+  const email=v('li-email');
+  if(!email)return showErr('auth-err','Enter your email above first.');
+  try{await auth.sendPasswordResetEmail(email);hideAlert('auth-err');showOk('auth-ok','Password reset email sent.');}
+  catch(e){showErr('auth-err',firebaseErr(e));}
+}
+function doLogout(){stopInactTimer();cart=[];auth.signOut();}
+function firebaseErr(e){
+  const m=(e&&e.code)||'';
+  if(m.includes('wrong-password')||m.includes('invalid-credential'))return'Wrong email or password.';
+  if(m.includes('user-not-found'))return'No account with that email.';
+  if(m.includes('email-already-in-use'))return'That email is already registered. Try signing in.';
+  if(m.includes('invalid-email'))return'That email looks invalid.';
+  if(m.includes('too-many-requests'))return'Too many attempts. Try again later.';
+  return (e&&e.message)||'Something went wrong.';
+}
+
+/* ---------- APP START ---------- */
+function startApp(){
+  show('screen-app');
+  document.getElementById('ah-meta').textContent='Welcome, '+U.name;
+  const badge=document.getElementById('ah-badge');
+  badge.textContent=ROLE_LABEL[U.role]||U.role.toUpperCase();
+  badge.className='ah-badge'+(isMD()?' role-md':'');
+  setupListeners();
+  startInactTimer();
+  ['sl-date','ex-date'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=today();});
+  switchPanel(can('dashboard')?'dashboard':(can('sell')?'sell':(can('inventory')?'inventory':'reports')));
+  if(isMD())loadDefaultProducts();
+}
+
+function applyTabVisibility(){
+  const map={dashboard:'dashboard',sell:'sell',inventory:'inventory',requests:'requests',expenses:'expenses',factures:'factures',bank:'bank',reports:'reports'};
+  document.querySelectorAll('.atab').forEach(t=>{
+    const p=t.dataset.p;
+    if(p==='users'){t.classList.toggle('hidden',!canAdmin());return;}
+    if(p==='settings'){t.classList.toggle('hidden',!isMD());return;}
+    if(map[p])t.classList.toggle('hidden',!can(map[p]));
+  });
+}
+
+function switchPanel(name){
+  const map={dashboard:'dashboard',sell:'sell',inventory:'inventory',requests:'requests',expenses:'expenses',factures:'factures',bank:'bank',reports:'reports'};
+  if(name==='users'&&!canAdmin())return;
+  if(name==='settings'&&!isMD())return;
+  if(map[name]&&!can(map[name]))return;
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.atab').forEach(t=>t.classList.toggle('on',t.dataset.p===name));
+  document.getElementById('p-'+name).classList.add('on');
+  if(name==='dashboard')renderDash();
+  if(name==='sell'){populateDDs();renderMedSearch();renderCart();renderTodaySales();}
+  if(name==='inventory'){populateDDs();renderInventory();renderStockInList();}
+  if(name==='requests')renderRequests();
+  if(name==='expenses'){populateDDs();renderExpList();}
+  if(name==='factures'){populateDDs();renderFacs();}
+  if(name==='bank'){renderBank();renderBankFiltered();}
+  if(name==='reports'){if(!fFrom&&!fTo)setMonth();renderReports();}
+  if(name==='users'){renderUsers();renderRoleGuide();}
+  if(name==='settings'){renderSettings();renderPermMatrix();}
+}
+document.getElementById('tab-nav').addEventListener('click',e=>{const t=e.target.closest('.atab');if(t&&t.dataset.p)switchPanel(t.dataset.p);});
+
+/* ---------- LISTENERS ---------- */
+function setupListeners(){
+  unsubs.forEach(u=>u());unsubs=[];
+  const listen=(col,key,order,cb)=>{
+    let q=db.collection(col);
+    if(order)q=q.orderBy(order,'desc');
+    const u=q.onSnapshot(s=>{D[key]=s.docs.map(d=>({id:d.id,...d.data()}));if(cb)cb();},e=>console.warn(col,e));
+    unsubs.push(u);
+  };
+  listen('medicines','meds','name',()=>{populateDDs();renderInventory();renderMedSearch();renderDash();renderReports();updateDots();});
+  listen('sales','sales','createdAt',()=>{renderTodaySales();renderDash();renderReports();renderBankFiltered();});
+  listen('stockin','stockin','createdAt',()=>{renderStockInList();});
+  listen('requests','requests','count',()=>{renderRequests();renderDash();updateDots();});
+  listen('expenses','exps','createdAt',()=>{renderExpList();renderDash();renderReports();});
+  listen('factures','facs','createdAt',()=>{renderFacs();renderDash();renderReports();});
+  listen('bankTx','bankTx','createdAt',()=>{renderBank();renderBankFiltered();renderDash();});
+  if(canAdmin()){const u=db.collection('users').onSnapshot(s=>{D.users=s.docs.map(d=>({id:d.id,...d.data()}));renderUsers();},e=>console.warn('users',e));unsubs.push(u);}
+
+  // permissions
+  (async()=>{
+    if(!D.settings.permissions)D.settings.permissions={};
+    await Promise.all(Object.keys(DFLT_PERMS).map(async r=>{
+      try{const doc=await db.collection('permissions').doc(r).get();
+        D.settings.permissions[r]=doc.exists?{...DFLT_PERMS[r],...doc.data()}:{...DFLT_PERMS[r]};
+        if(!doc.exists)await db.collection('permissions').doc(r).set({...DFLT_PERMS[r]});
+      }catch(e){D.settings.permissions[r]={...DFLT_PERMS[r]};}
+    }));
+    renderPermMatrix();renderRoleGuide();applyTabVisibility();
+  })();
+
+  const su=db.collection('settings').doc('main').onSnapshot(snap=>{
+    if(snap.exists){const s=snap.data();D.settings={...D.settings,insurances:s.insurances||[],medCats:s.medCats||[],expCats:s.expCats||[],lowDefault:s.lowDefault!=null?s.lowDefault:20,openingBalance:s.openingBalance||0,openingDate:s.openingDate||''};}
+    else{db.collection('settings').doc('main').set({insurances:[],medCats:[],expCats:[],lowDefault:20,openingBalance:0,openingDate:''},{merge:true});}
+    populateDDs();renderSettings();renderInventory();renderDash();
+  });
+  unsubs.push(su);
+}
+
+function updateDots(){
+  const low=D.meds.filter(m=>m.active!==false&&(m.stock||0)<=lowLevel(m)).length;
+  const ld=document.getElementById('tab-low-dot');if(ld){ld.style.display=low?'':'none';ld.textContent=low;}
+  const pend=D.requests.filter(r=>r.status!=='stocked').length;
+  const rd=document.getElementById('tab-req-dot');if(rd){rd.style.display=pend?'':'none';rd.textContent=pend;}
+}
+
+/* ---------- DROPDOWNS ---------- */
+function populateDDs(){
+  const insOpts=allIns().map(i=>`<option value="${esc(i.name)}">${esc(i.name)}</option>`).join('');
+  ['sl-ins','fm-ins'].forEach(id=>{const el=document.getElementById(id);if(el){const cur=el.value;el.innerHTML=insOpts;if(cur)el.value=cur;}});
+  const cl=document.getElementById('cl-ins');if(cl){const cur=cl.value;cl.innerHTML='<option value="">All insurers</option>'+insOpts;if(cur)cl.value=cur;}
+  const ec=document.getElementById('ex-cat');if(ec){const cur=ec.value;ec.innerHTML=allExpCat().map(c=>`<option>${esc(c)}</option>`).join('');if(cur)ec.value=cur;}
+  const mc=document.getElementById('m-cat');if(mc){const cur=mc.value;mc.innerHTML=allMedCat().map(c=>`<option>${esc(c)}</option>`).join('');if(cur)mc.value=cur;}
+  const ic=document.getElementById('inv-cat');if(ic){const cur=ic.value;ic.innerHTML='<option value="">All</option>'+allMedCat().map(c=>`<option>${esc(c)}</option>`).join('');ic.value=cur;}
+  const sm=document.getElementById('si-med');if(sm){const cur=sm.value;sm.innerHTML=D.meds.filter(m=>m.active!==false).map(m=>`<option value="${m.id}">${esc(m.name)} (stock ${m.stock||0})</option>`).join('');if(cur)sm.value=cur;}
+}
+
+/* =================== SELL / POS =================== */
+function onPayerChange(){
+  const ins=document.getElementById('sl-payer').value==='insurance';
+  document.getElementById('sl-ins-wrap').style.display=ins?'':'none';
+  document.getElementById('sl-cov-wrap').style.display=ins?'':'none';
+  if(ins)onInsChange();
+  // re-price cart items to match payer
+  cart=cart.map(it=>({...it,unitPrice:defaultPrice(getMed(it.medId))}));
+  renderMedSearch();renderCart();
+}
+function onInsChange(){document.getElementById('sl-cov').value=insCoverage(document.getElementById('sl-ins').value);cart=cart.map(it=>({...it,unitPrice:defaultPrice(getMed(it.medId))}));renderCart();}
+function defaultPrice(m){
+  if(!m)return '';
+  if(document.getElementById('sl-payer').value==='insurance'){
+    const ins=document.getElementById('sl-ins').value;
+    const ip=(m.insPrices&&m.insPrices[ins]);
+    return ip!=null&&ip!==''?Number(ip):Number(m.pricePrivate||0);
+  }
+  return ''; // private — left blank so the price is typed fresh on each sale
+}
+function renderMedSearch(){
+  const q=(document.getElementById('sl-search').value||'').toLowerCase();
+  const list=D.meds.filter(m=>m.active!==false&&(!q||m.name.toLowerCase().includes(q)||(m.generic||'').toLowerCase().includes(q))).slice(0,40);
+  const el=document.getElementById('sl-results');
+  if(!list.length){el.innerHTML=`<div class="med-opt" style="cursor:default"><span class="mo-meta">${D.meds.length?'No match.':'No products yet — add some in the Inventory tab.'}</span></div>`;return;}
+  el.innerHTML=list.map(m=>{
+    const out=(m.stock||0)<=0,low=(m.stock||0)<=lowLevel(m);
+    const dp=defaultPrice(m);
+    const priceTag=(dp===''||dp==null)?'<span class="mo-price" style="color:var(--t3);font-weight:500">type price</span>':`<span class="mo-price">UGX ${fmt(dp)}</span>`;
+    return `<div class="med-opt" onclick="addToCart('${m.id}')">
+      <span><span class="mo-name">${esc(m.name)}</span><br><span class="mo-meta">${esc(m.category||'')} · stock ${m.stock||0} ${out?'<b style=color:var(--err)>OUT</b>':low?'<b style=color:var(--warn)>LOW</b>':''}${m.location?` · 📍 ${esc(m.location)}`:''}${(()=>{const e=expiryInfo(m);if(e.state==='expired')return ` · <b style="color:var(--err)">⏳ EXPIRED ${fmtD(e.date)}</b>`;if(e.state==='soon')return ` · <b style="color:var(--warn)">⏳ exp ${fmtD(e.date)}</b>`;if(e.state==='ok')return ` · exp ${fmtD(e.date)}`;return '';})()}</span></span>
+      ${priceTag}
+    </div>`;
+  }).join('');
+}
+function addToCart(id){
+  const m=getMed(id);if(!m)return;
+  const ex=cart.find(c=>c.medId===id);
+  if(ex)ex.qty+=1; else cart.push({medId:id,name:m.name,qty:1,unitPrice:defaultPrice(m),cost:Number(m.costPrice||0)});
+  document.getElementById('sl-search').value='';renderMedSearch();renderCart();
+}
+function cartQty(idx,val){const q=Math.max(0,parseInt(val)||0);cart[idx].qty=q;if(q===0)cart.splice(idx,1);renderCart();}
+function cartPrice(idx,val){cart[idx].unitPrice=Math.max(0,parseFloat(val)||0);renderCart();}
+function rmCart(idx){cart.splice(idx,1);renderCart();}
+function clearCart(){cart=[];document.getElementById('sl-notes').value='';document.getElementById('sl-cust').value='';renderCart();}
+function renderCart(){
+  const tb=document.getElementById('cart-body');
+  if(!cart.length){tb.innerHTML='<tr><td colspan="5" class="empty">No items yet. Search and tap a medicine above.</td></tr>';}
+  else tb.innerHTML=cart.map((it,i)=>{
+    const m=getMed(it.medId);const over=m&&it.qty>(m.stock||0);
+    return `<tr${over?' class="lowrow"':''}>
+      <td>${esc(it.name)}${over?`<br><span style="font-size:11px;color:var(--err)">only ${m.stock||0} in stock</span>`:''}</td>
+      <td><input class="cart-qty" type="number" min="0" value="${it.qty}" onchange="cartQty(${i},this.value)"></td>
+      <td><input class="cart-price" type="number" min="0" value="${it.unitPrice}" placeholder="price" onchange="cartPrice(${i},this.value)"></td>
+      <td style="font-weight:700">${fmt(it.qty*it.unitPrice)}</td>
+      <td><button class="btn btn-d sm" onclick="rmCart(${i})">✕</button></td>
+    </tr>`;
+  }).join('');
+  const total=cart.reduce((s,it)=>s+it.qty*it.unitPrice,0);
+  const payer=document.getElementById('sl-payer').value;
+  let html='';
+  if(payer==='insurance'){
+    const cov=Math.min(100,Math.max(0,parseFloat(document.getElementById('sl-cov').value)||0));
+    const insP=Math.round(total*cov/100),patP=total-insP;
+    html=`<div class="tot-row"><span>Subtotal</span><b>UGX ${fmt(total)}</b></div>
+          <div class="tot-row"><span>Account discount (${cov}%)</span><b style="color:var(--g)">UGX ${fmt(insP)}</b></div>
+          <div class="tot-row big"><span>Customer pays (net)</span><span>UGX ${fmt(patP)}</span></div>`;
+  }else{
+    html=`<div class="tot-row big"><span>Total (walk-in)</span><span>UGX ${fmt(total)}</span></div>`;
+  }
+  document.getElementById('cart-totals').innerHTML=html;
+}
+async function completeSale(){
+  if(!can('sell'))return toast('No permission to sell.',true);
+  if(!cart.length)return toast('Add at least one medicine.',true);
+  const date=document.getElementById('sl-date').value||today();
+  const payer=document.getElementById('sl-payer').value;
+  const insName=payer==='insurance'?document.getElementById('sl-ins').value:'WALK-IN';
+  if(payer==='insurance'&&!insName)return toast('Choose an insurance.',true);
+  const noPrice=cart.filter(it=>!(Number(it.unitPrice)>0));
+  if(noPrice.length)return toast('Enter a price for every medicine.',true);
+  const expd=cart.map(it=>getMed(it.medId)).filter(m=>m&&expiryInfo(m).state==='expired');
+  if(expd.length&&!confirm('Warning: this sale includes EXPIRED medicine(s):\n\n'+expd.map(m=>'• '+m.name+' (expired '+fmtD(m.expiry)+')').join('\n')+'\n\nSell anyway?'))return;
+  // stock check
+  const short=cart.filter(it=>{const m=getMed(it.medId);return m&&it.qty>(m.stock||0);});
+  if(short.length&&!confirm('Some items exceed available stock. Continue anyway? Stock will go negative.'))return;
+
+  const total=cart.reduce((s,it)=>s+it.qty*it.unitPrice,0);
+  const cost=cart.reduce((s,it)=>s+it.qty*Number(it.cost||0),0);
+  const cov=payer==='insurance'?Math.min(100,Math.max(0,parseFloat(document.getElementById('sl-cov').value)||0)):0;
+  const insPortion=payer==='insurance'?Math.round(total*cov/100):0;
+  const patPortion=total-insPortion;
+  const items=cart.map(it=>({medId:it.medId,name:it.name,qty:it.qty,unitPrice:Number(it.unitPrice)||0,cost:Number(it.cost||0),lineTotal:it.qty*(Number(it.unitPrice)||0)}));
+
+  try{
+    const batch=db.batch();
+    const saleRef=db.collection('sales').doc();
+    batch.set(saleRef,{date,payer,insurance:insName,coverage:cov,items,total,cost,profit:total-cost,insPortion,patientPortion:patPortion,
+      customer:document.getElementById('sl-cust').value.trim(),notes:document.getElementById('sl-notes').value.trim(),
+      by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});
+    items.forEach(it=>{batch.update(db.collection('medicines').doc(it.medId),{stock:firebase.firestore.FieldValue.increment(-it.qty)});});
+    if(patPortion>0){
+      const bx=db.collection('bankTx').doc();
+      batch.set(bx,{date,type:'credit',amount:patPortion,description:`Sale${payer==='insurance'?' account ('+insName+')':' (cash)'}`,category:'sale_cash',ref:saleRef.id,by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});
+    }
+    await batch.commit();
+    toast('✓ Sale recorded · UGX '+fmt(patPortion)+' cash');
+    clearCart();
+  }catch(e){toast('Error: '+e.message,true);}
+}
+function renderTodaySales(){
+  const tb=document.getElementById('sell-today');if(!tb)return;
+  const t=today();
+  const rows=D.sales.filter(s=>s.date===t).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  if(!rows.length){tb.innerHTML='<tr><td colspan="7" class="empty">No sales yet today.</td></tr>';return;}
+  tb.innerHTML=rows.map(s=>{
+    const canDel=can('canDelete')||isMD();
+    return `<tr>
+    <td>${fmtT(s.createdAt)}</td>
+    <td>${s.payer==='insurance'?`<span class="itag">${esc(s.insurance)}</span>`:'<span class="bd bg-g">Walk-in</span>'}</td>
+    <td style="font-size:12px">${esc((s.items||[]).map(i=>i.name+'×'+i.qty).join(', '))}</td>
+    <td style="font-weight:700">${fmt(s.total)}</td>
+    <td>${fmt(s.patientPortion)}</td>
+    <td style="font-size:11px;color:var(--t2)">${esc(s.byName||'')}</td>
+    <td>${canDel?`<button class="btn btn-d sm" onclick="delSale('${s.id}')">Del</button>`:''}</td>
+  </tr>`;}).join('');
+}
+async function delSale(id){
+  if(!(can('canDelete')||isMD()))return toast('No permission.',true);
+  const s=D.sales.find(x=>x.id===id);if(!s)return;
+  if(!confirm('Delete this sale? Stock will be restored and the cash entry removed.'))return;
+  try{
+    const batch=db.batch();
+    batch.delete(db.collection('sales').doc(id));
+    (s.items||[]).forEach(it=>batch.update(db.collection('medicines').doc(it.medId),{stock:firebase.firestore.FieldValue.increment(it.qty)}));
+    const linked=D.bankTx.filter(t=>t.ref===id);
+    linked.forEach(t=>batch.delete(db.collection('bankTx').doc(t.id)));
+    await batch.commit();toast('Sale deleted, stock restored.');
+  }catch(e){toast('Error: '+e.message,true);}
+}
+
+/* =================== INVENTORY =================== */
+function renderInventory(){
+  const kp=document.getElementById('inv-kpis');
+  const meds=D.meds.filter(m=>m.active!==false);
+  const stockVal=meds.reduce((s,m)=>s+(m.stock||0)*Number(m.costPrice||0),0);
+  const low=meds.filter(m=>(m.stock||0)<=lowLevel(m)&&(m.stock||0)>0).length;
+  const out=meds.filter(m=>(m.stock||0)<=0).length;
+  if(kp)kp.innerHTML=`
+    <div class="kpi tl"><div class="kpi-label">Medicines</div><div class="kpi-val tlc">${meds.length}</div><div class="kpi-sub">active items</div></div>
+    <div class="kpi gr"><div class="kpi-label">Stock Value (cost)</div><div class="kpi-val pos">UGX ${fmt(stockVal)}</div><div class="kpi-sub">at purchase price</div></div>
+    <div class="kpi gd"><div class="kpi-label">Low Stock</div><div class="kpi-val gld">${low}</div><div class="kpi-sub">at or below reorder level</div></div>
+    <div class="kpi rd"><div class="kpi-label">Out of Stock</div><div class="kpi-val neg">${out}</div><div class="kpi-sub">need restocking</div></div>`;
+  const q=(document.getElementById('inv-search').value||'').toLowerCase();
+  const cat=document.getElementById('inv-cat').value;
+  const flt=document.getElementById('inv-flt').value;
+  const hidden=flt==='hidden';
+  let source=hidden?D.meds.filter(m=>m.active===false):meds;
+  let rows=source.filter(m=>(!q||m.name.toLowerCase().includes(q)||(m.generic||'').toLowerCase().includes(q))&&(!cat||m.category===cat));
+  if(flt==='low')rows=rows.filter(m=>(m.stock||0)<=lowLevel(m));
+  if(flt==='out')rows=rows.filter(m=>(m.stock||0)<=0);
+  if(flt==='expiring')rows=rows.filter(m=>(m.stock||0)>0&&['soon','expired'].includes(expiryInfo(m).state));
+  rows.sort((a,b)=>a.name.localeCompare(b.name));
+  const canEdit=can('inventory_edit'),canDel=can('canDelete')||isMD();
+  const tb=document.getElementById('inv-body');
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="7" class="empty">${hidden?'No hidden products.':'No products match. Use “+ Add Medicine”.'}</td></tr>`;return;}
+  tb.innerHTML=rows.map(m=>{
+    const out=(m.stock||0)<=0,low=(m.stock||0)<=lowLevel(m);
+    const ipr=Object.entries(m.insPrices||{}).filter(([k,v])=>v!=null&&v!=='').map(([k,v])=>`${esc(k)} ${fmt(v)}`).join(' · ')||'—';
+    const barcode=m.generic||m.barcode||'—';
+    return `<tr class="${hidden?'':(out?'outrow':low?'lowrow':'')}" ${hidden?'style="opacity:.6"':''}>
+      <td><b>${esc(m.name)}</b>${hidden?' <span style="font-size:11px;color:var(--t3)">(hidden)</span>':''}${m.generic?`<br><span style="font-size:11px;color:var(--t3)">${esc(m.generic)}</span>`:''}${m.location?`<br><span style="font-size:11px;color:var(--pm)">📍 ${esc(m.location)}</span>`:''}${(()=>{const e=expiryInfo(m);if(e.state==='expired')return `<br><span style="font-size:11px;font-weight:700;color:var(--err)">⏳ EXPIRED ${fmtD(e.date)}</span>`;if(e.state==='soon')return `<br><span style="font-size:11px;font-weight:700;color:var(--warn)">⏳ expires ${fmtD(e.date)} (${e.days}d)</span>`;if(e.state==='ok')return `<br><span style="font-size:11px;color:var(--t3)">exp ${fmtD(e.date)}</span>`;return '';})()}${(()=>{const r=remainingBatches(m).filter(b=>b.expiry);if(r.length<2)return '';return `<br><span style="font-size:10px;color:var(--t3)">Batches: ${r.map(b=>b.qty+' exp '+fmtD(b.expiry)).join(' · ')}</span>`;})()}</td>
+      <td style="font-size:12px">${esc(m.category||'—')}</td>
+      <td><span class="pill ${out?'p-out':low?'p-low':'p-ok'}">${m.stock||0} ${esc(m.unit||'')}</span></td>
+      <td>${fmt(m.costPrice||0)}</td>
+      <td style="font-weight:700">${fmt(m.pricePrivate||0)}</td>
+      <td style="font-size:11px;color:var(--t3);font-family:monospace">${esc(barcode)}</td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap">
+        ${hidden?(canEdit?`<button class="btn btn-ok sm" onclick="toggleMedActive('${m.id}',true)">Restore</button>`:'')
+          :`${canEdit?`<button class="btn btn-s sm" onclick="openStockIn('${m.id}')">+Stock</button>`:''}
+            ${canEdit?`<button class="btn btn-s sm" onclick="openMedModal('${m.id}')">Edit</button>`:''}
+            ${canEdit?`<button class="btn btn-s sm" onclick="openDispose('${m.id}')">Dispose</button>`:''}
+            ${canEdit?`<button class="btn btn-s sm" onclick="toggleMedActive('${m.id}',false)">Hide</button>`:''}`}
+        ${canDel?`<button class="btn btn-d sm" onclick="delMed('${m.id}')">Del</button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+async function toggleMedActive(id,act){
+  if(!can('inventory_edit'))return toast('No permission.',true);
+  if(!act&&!confirm('Hide this medicine? It will be removed from selling and stock screens but keeps all its history. You can restore it anytime from the “Hidden / inactive” filter.'))return;
+  try{await db.collection('medicines').doc(id).update({active:!!act});toast(act?'Product restored.':'Product hidden.');}catch(e){toast('Error: '+e.message,true);}
+}
+function openMedModal(id){
+  if(!can('inventory_edit'))return toast('No permission.',true);
+  medEditId=id||null;
+  populateDDs();
+  document.getElementById('med-modal-title').textContent=id?'Edit Product':'Add Product';
+  const insWrap=document.getElementById('m-ins-prices');
+  const m=id?getMed(id):{};
+  insWrap.innerHTML=allIns().map(i=>{
+    const val=(m.insPrices&&m.insPrices[i.name]!=null)?m.insPrices[i.name]:'';
+    return `<div class="fl"><label>${esc(i.name)} price</label><input type="number" min="0" data-ins="${esc(i.name)}" value="${val}"></div>`;
+  }).join('')||'<p style="font-size:12px;color:var(--t3)">Add insurers in Settings to set fixed prices.</p>';
+  document.getElementById('m-name').value=m.name||'';
+  document.getElementById('m-generic').value=m.generic||'';
+  if(m.category)document.getElementById('m-cat').value=m.category;
+  document.getElementById('m-unit').value=m.unit||'';
+  document.getElementById('m-reorder').value=m.reorderLevel!=null?m.reorderLevel:'';
+  document.getElementById('m-stock').value=m.stock!=null?m.stock:'';
+  document.getElementById('m-cost').value=m.costPrice!=null?m.costPrice:'';
+  document.getElementById('m-private').value=m.pricePrivate!=null?m.pricePrivate:'';
+  document.getElementById('m-supplier').value=m.supplier||'';
+  document.getElementById('m-location').value=m.location||'';
+  document.getElementById('m-expiry').value=m.expiry||'';
+  document.getElementById('m-stock').disabled=!!id; // edit stock only via Receive Stock to keep an audit trail
+  openModal('modal-med');
+}
+async function saveMed(){
+  if(!can('inventory_edit'))return toast('No permission.',true);
+  const name=document.getElementById('m-name').value.trim();
+  if(!name)return toast('Enter a medicine name.',true);
+  const insPrices={};
+  document.querySelectorAll('#m-ins-prices input[data-ins]').forEach(inp=>{const val=inp.value.trim();if(val!=='')insPrices[inp.dataset.ins]=Number(val);});
+  const data={name,generic:document.getElementById('m-generic').value.trim(),category:document.getElementById('m-cat').value,
+    unit:document.getElementById('m-unit').value.trim()||'unit',reorderLevel:Number(document.getElementById('m-reorder').value)||0,
+    costPrice:Number(document.getElementById('m-cost').value)||0,pricePrivate:Number(document.getElementById('m-private').value)||0,
+    insPrices,supplier:document.getElementById('m-supplier').value.trim(),location:document.getElementById('m-location').value.trim(),expiry:document.getElementById('m-expiry').value||'',active:true};
+  try{
+    if(medEditId){await db.collection('medicines').doc(medEditId).update(data);toast('Product updated.');}
+    else{data.stock=Number(document.getElementById('m-stock').value)||0;data.createdAt=Date.now();data.ts=firebase.firestore.FieldValue.serverTimestamp();await db.collection('medicines').add(data);toast('Product added.');}
+    closeModal('modal-med');
+  }catch(e){toast('Error: '+e.message,true);}
+}
+async function delMed(id){
+  if(!(can('canDelete')||isMD()))return toast('No permission.',true);
+  if(!confirm('Permanently DELETE this medicine?\n\nTip: to simply retire a medicine, use “Hide” instead — it keeps all stock and sales history. Delete is best only for fixing a mistaken entry.'))return;
+  try{await db.collection('medicines').doc(id).delete();toast('Product deleted.');}catch(e){toast('Error: '+e.message,true);}
+}
+
+/* STOCK IN */
+function openStockIn(medId){
+  if(!can('stockin'))return toast('No permission.',true);
+  populateDDs();
+  document.getElementById('si-date').value=today();
+  document.getElementById('si-qty').value='';document.getElementById('si-cost').value='';
+  document.getElementById('si-supplier').value='';document.getElementById('si-ref').value='';document.getElementById('si-expiry').value='';
+  if(medId){const m=getMed(medId);if(m){document.getElementById('si-med').value=medId;document.getElementById('si-cost').value=m.costPrice||'';document.getElementById('si-supplier').value=m.supplier||'';document.getElementById('si-expiry').value=m.expiry||'';}}
+  openModal('modal-stockin');
+}
+async function saveStockIn(){
+  if(!can('stockin'))return toast('No permission.',true);
+  const medId=document.getElementById('si-med').value;const m=getMed(medId);
+  if(!m)return toast('Choose a product.',true);
+  const qty=Number(document.getElementById('si-qty').value)||0;
+  if(qty<=0)return toast('Enter a quantity.',true);
+  const unitCost=Number(document.getElementById('si-cost').value)||0;
+  const date=document.getElementById('si-date').value||today();
+  const supplier=document.getElementById('si-supplier').value.trim();
+  try{
+    const batch=db.batch();
+    const upd={stock:firebase.firestore.FieldValue.increment(qty)};
+    if(document.getElementById('si-updatecost').checked&&unitCost>0){upd.costPrice=unitCost;if(supplier)upd.supplier=supplier;}
+    const siExp=document.getElementById('si-expiry').value||'';
+    // append this delivery as its own batch (keeps each batch's expiry separate)
+    const existing=(Array.isArray(m.batches)&&m.batches.length)?m.batches.slice():((m.stock||0)>0?[{id:'legacy',qty:m.stock||0,expiry:m.expiry||'',cost:m.costPrice||0,received:''}]:[]);
+    existing.push({id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),qty,expiry:siExp,cost:unitCost,received:date});
+    upd.batches=existing;
+    batch.update(db.collection('medicines').doc(medId),upd);
+    const sir=db.collection('stockin').doc();
+    batch.set(sir,{date,medId,name:m.name,qty,unitCost,total:qty*unitCost,supplier,ref:document.getElementById('si-ref').value.trim(),by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});
+    if(document.getElementById('si-paynow').checked&&qty*unitCost>0){
+      const bx=db.collection('bankTx').doc();
+      batch.set(bx,{date,type:'debit',amount:qty*unitCost,description:`Stock purchase: ${m.name} ×${qty}${supplier?' — '+supplier:''}`,category:'stock_purchase',ref:sir.id,by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});
+    }
+    await batch.commit();toast('✓ Added '+qty+' to stock.');closeModal('modal-stockin');
+  }catch(e){toast('Error: '+e.message,true);}
+}
+let dispId=null;
+function openDispose(id){
+  if(!can('inventory_edit'))return toast('No permission.',true);
+  const m=getMed(id);if(!m)return;dispId=id;
+  const r=remainingBatches(m);const first=r[0];
+  document.getElementById('disp-name').textContent=m.name+'  —  total stock: '+(m.stock||0)+(first&&first.expiry?'  ·  this batch: '+first.qty+' exp '+fmtD(first.expiry):'');
+  document.getElementById('disp-qty').value=first?first.qty:(m.stock||0);
+  document.getElementById('disp-cost').value=(first&&first.cost)||m.costPrice||0;
+  document.getElementById('disp-reason').value='Expired';
+  dispTotal();openModal('modal-dispose');
+}
+function dispTotal(){const q=Number(document.getElementById('disp-qty').value)||0;const c=Number(document.getElementById('disp-cost').value)||0;document.getElementById('disp-total').textContent='UGX '+fmt(q*c);}
+async function disposeStock(){
+  if(!can('inventory_edit'))return toast('No permission.',true);
+  const m=getMed(dispId);if(!m)return;
+  const qty=Number(document.getElementById('disp-qty').value)||0;
+  if(qty<=0)return toast('Enter a quantity.',true);
+  if(qty>(m.stock||0)&&!confirm('That is more than the current stock ('+(m.stock||0)+'). Continue anyway?'))return;
+  const cost=Number(document.getElementById('disp-cost').value)||0;
+  const reason=document.getElementById('disp-reason').value;
+  try{
+    const batch=db.batch();
+    const upd={stock:firebase.firestore.FieldValue.increment(-qty)};
+    if((m.stock||0)-qty<=0)upd.expiry=''; // fully cleared -> drops off the expiry list
+    batch.update(db.collection('medicines').doc(dispId),upd);
+    const ex=db.collection('expenses').doc();
+    batch.set(ex,{date:today(),category:'Stock write-off',amount:qty*cost,vendor:'',desc:`${reason}: ${m.name} ×${qty}`,fromDisposal:true,medId:dispId,by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});
+    await batch.commit();toast('Removed '+qty+' & recorded UGX '+fmt(qty*cost)+' loss.');closeModal('modal-dispose');
+  }catch(e){toast('Error: '+e.message,true);}
+}
+function renderStockInList(){
+  const tb=document.getElementById('stockin-body');if(!tb)return;
+  const rows=D.stockin.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,40);
+  if(!rows.length){tb.innerHTML='<tr><td colspan="8" class="empty">No stock received yet.</td></tr>';return;}
+  const canDel=can('canDelete')||isMD();
+  tb.innerHTML=rows.map(s=>`<tr><td>${fmtD(s.date)}</td><td>${esc(s.name)}</td><td>${s.qty}</td><td>${fmt(s.unitCost)}</td><td style="font-weight:700">${fmt(s.total)}</td><td>${esc(s.supplier||'—')}</td><td style="font-size:11px;color:var(--t2)">${esc(s.byName||'')}</td><td>${canDel?`<button class="btn btn-d sm" onclick="delStockin('${s.id}')">✕</button>`:''}</td></tr>`).join('');
+}
+async function delStockin(id){
+  if(!(can('canDelete')||isMD()))return toast('No permission.',true);
+  const s=D.stockin.find(x=>x.id===id);if(!s)return;
+  const m=getMed(s.medId);
+  const msg=m?`Delete this stock-received entry? It will remove ${s.qty} from "${s.name}" stock (reversing the delivery).`:`Delete this orphaned stock-received entry for "${s.name}"? (The medicine no longer exists, so only the record is removed.)`;
+  if(!confirm(msg))return;
+  try{
+    const batch=db.batch();
+    if(m)batch.update(db.collection('medicines').doc(s.medId),{stock:firebase.firestore.FieldValue.increment(-Number(s.qty||0))});
+    batch.delete(db.collection('stockin').doc(id));
+    (D.bankTx||[]).filter(b=>b.ref===id&&b.category==='stock_purchase').forEach(b=>batch.delete(db.collection('bankTx').doc(b.id)));
+    await batch.commit();toast('Stock entry removed.');
+  }catch(e){toast('Error: '+e.message,true);}
+}
+
+/* =================== REQUESTS =================== */
+function openReqModal(){if(!can('requests'))return toast('No permission.',true);document.getElementById('rq-name').value='';document.getElementById('rq-notes').value='';openModal('modal-req');}
+async function saveReq(){
+  if(!can('requests'))return toast('No permission.',true);
+  const name=document.getElementById('rq-name').value.trim();
+  if(!name)return toast('Enter the medicine name.',true);
+  const notes=document.getElementById('rq-notes').value.trim();
+  const existing=D.requests.find(r=>r.name.toLowerCase()===name.toLowerCase()&&r.status!=='stocked');
+  try{
+    if(existing){await db.collection('requests').doc(existing.id).update({count:firebase.firestore.FieldValue.increment(1),lastDate:today(),notes:notes||existing.notes||''});toast('+1 demand for '+name);}
+    else{await db.collection('requests').add({name,notes,count:1,status:'pending',lastDate:today(),by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});toast('Request added.');}
+    closeModal('modal-req');
+  }catch(e){toast('Error: '+e.message,true);}
+}
+async function bumpReq(id){if(!can('requests'))return;await db.collection('requests').doc(id).update({count:firebase.firestore.FieldValue.increment(1),lastDate:today()});toast('+1 demand');}
+async function setReqStatus(id,st){if(!can('requests'))return;await db.collection('requests').doc(id).update({status:st});toast('Marked '+st);}
+async function delReq(id){if(!(can('requests')&&(can('canDelete')||isMD()||true)))return;if(!confirm('Remove this request?'))return;await db.collection('requests').doc(id).delete();}
+function renderRequests(){
+  const tb=document.getElementById('req-body');if(!tb)return;
+  const rows=D.requests.slice().sort((a,b)=>(b.count||0)-(a.count||0));
+  if(!rows.length){tb.innerHTML='<tr><td colspan="6" class="empty">No requested medicines logged yet.</td></tr>';return;}
+  const editable=can('requests');
+  tb.innerHTML=rows.map(r=>{
+    const stBadge=r.status==='stocked'?'<span class="bd bg-g">Stocked</span>':r.status==='ordered'?'<span class="bd bg-b">Ordered</span>':'<span class="bd bg-o">Pending</span>';
+    return `<tr>
+      <td><b>${esc(r.name)}</b></td>
+      <td><span class="pill ${r.count>=5?'p-out':r.count>=3?'p-low':'p-ok'}" style="font-size:13px">${r.count||1}×</span></td>
+      <td>${stBadge}</td>
+      <td style="font-size:12px">${fmtD(r.lastDate)}</td>
+      <td style="font-size:12px;color:var(--t2)">${esc(r.notes||'—')}</td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap">
+        ${editable?`<button class="btn btn-p sm" onclick="bumpReq('${r.id}')">+1</button>`:''}
+        ${editable&&r.status!=='ordered'?`<button class="btn btn-s sm" onclick="setReqStatus('${r.id}','ordered')">Ordered</button>`:''}
+        ${editable&&r.status!=='stocked'?`<button class="btn btn-ok sm" onclick="setReqStatus('${r.id}','stocked')">Stocked</button>`:''}
+        ${editable?`<button class="btn btn-d sm" onclick="delReq('${r.id}')">✕</button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* =================== EXPENSES =================== */
+async function saveExp(){
+  if(!can('expenses'))return toast('No permission.',true);
+  const date=document.getElementById('ex-date').value;if(!date)return toast('Select a date.',true);
+  const amount=Number(document.getElementById('ex-amount').value)||0;if(!amount)return toast('Enter amount.',true);
+  try{
+    await db.collection('expenses').add({date,category:document.getElementById('ex-cat').value,amount,vendor:document.getElementById('ex-vendor').value.trim(),desc:document.getElementById('ex-desc').value.trim(),by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});
+    showOk('exp-ok');clearExp();toast('Expense saved.');
+  }catch(e){toast('Error: '+e.message,true);}
+}
+function clearExp(){document.getElementById('ex-date').value=today();['ex-amount','ex-vendor','ex-desc'].forEach(id=>document.getElementById(id).value='');}
+function renderExpList(){
+  const tb=document.getElementById('exp-body');if(!tb)return;
+  const d=document.getElementById('exp-view-date').value;
+  let rows=D.exps.slice();if(d)rows=rows.filter(e=>e.date===d);
+  rows.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const canDel=can('canDelete')||isMD();
+  if(!rows.length){tb.innerHTML='<tr><td colspan="7" class="empty">No expenses.</td></tr>';return;}
+  tb.innerHTML=rows.map(e=>`<tr><td>${fmtD(e.date)}</td><td><span class="itag">${esc(e.category)}</span></td><td>${esc(e.vendor||'—')}</td><td style="font-size:12px">${esc(e.desc||'—')}</td><td style="font-weight:700;color:var(--err)">${fmt(e.amount)}</td><td style="font-size:11px;color:var(--t2)">${esc(e.byName||'')}</td><td>${canDel?`<button class="btn btn-d sm" onclick="delExp('${e.id}')">Del</button>`:''}</td></tr>`).join('');
+}
+async function delExp(id){if(!(can('canDelete')||isMD()))return toast('No permission.',true);
+  const e=(D.exps||[]).find(x=>x.id===id);
+  const linked=e&&e.fromWithdrawal&&e.bankRef;
+  if(!confirm(linked?'Delete this expense? Its matching bank withdrawal will be removed too.':'Delete this expense?'))return;
+  try{const batch=db.batch();batch.delete(db.collection('expenses').doc(id));
+  if(linked)batch.delete(db.collection('bankTx').doc(e.bankRef));
+  await batch.commit();toast('Deleted.');}catch(err){toast('Error: '+err.message,true);}}
+
+/* =================== FACTURES =================== */
+function openFacModal(){if(!can('factures'))return toast('No permission.',true);facEditId=null;populateDDs();document.getElementById('fac-modal-title').textContent='Create Invoice';['fm-amount','fm-notes'].forEach(id=>document.getElementById(id).value='');document.getElementById('fm-from').value='';document.getElementById('fm-to').value='';document.getElementById('fm-status').value='draft';openModal('modal-fac');}
+async function saveFac(){
+  if(!can('factures'))return toast('No permission.',true);
+  const amount=Number(document.getElementById('fm-amount').value)||0;if(!amount)return toast('Enter billed amount.',true);
+  const data={insurance:document.getElementById('fm-ins').value,periodFrom:document.getElementById('fm-from').value,periodTo:document.getElementById('fm-to').value,totalClaimed:amount,status:document.getElementById('fm-status').value,notes:document.getElementById('fm-notes').value.trim()};
+  try{
+    if(facEditId){await db.collection('factures').doc(facEditId).update(data);}
+    else{data.totalReceived=0;data.totalDeducted=0;data.payments=[];data.by=U.user.uid;data.byName=U.name;data.createdAt=Date.now();data.ts=firebase.firestore.FieldValue.serverTimestamp();await db.collection('factures').add(data);}
+    showOk('fac-ok','✓ Facture saved!');toast('Facture saved.');closeModal('modal-fac');
+  }catch(e){toast('Error: '+e.message,true);}
+}
+function renderFacs(){
+  const tb=document.getElementById('fac-body');if(!tb)return;
+  const rows=D.facs.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  if(!rows.length){tb.innerHTML='<tr><td colspan="8" class="empty">No factures yet.</td></tr>';return;}
+  const canDel=can('canDelete')||isMD();
+  tb.innerHTML=rows.map(f=>{
+    const out=(f.totalClaimed||0)-(f.totalReceived||0)-(f.totalDeducted||0);
+    const st=f.status==='settled'?'s-settled':f.status==='submitted'?'s-submitted':'s-draft';
+    const settled=f.status==='settled';
+    return `<tr>
+      <td><span class="itag">${esc(f.insurance)}</span></td>
+      <td style="font-size:12px">${fmtD(f.periodFrom)} – ${fmtD(f.periodTo)}</td>
+      <td style="font-weight:700">${fmt(f.totalClaimed)}</td>
+      <td style="color:var(--ok)">${fmt(f.totalReceived||0)}</td>
+      <td style="color:var(--warn)">${fmt(f.totalDeducted||0)}</td>
+      <td style="font-weight:700;color:${out>0?'var(--warn)':'var(--ok)'}">${fmt(out)}</td>
+      <td><span class="${st}">${esc(f.status)}</span></td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap">
+        ${!settled&&can('factures')?`<button class="btn btn-ok sm" onclick="openPayModal('${f.id}')">Payment</button>`:''}
+        ${can('factures')?`<button class="btn btn-s sm" onclick="editFac('${f.id}')">Edit</button>`:''}
+        ${canDel?`<button class="btn btn-d sm" onclick="delFac('${f.id}')">Del</button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+function editFac(id){const f=D.facs.find(x=>x.id===id);if(!f)return;facEditId=id;populateDDs();document.getElementById('fac-modal-title').textContent='Edit Invoice';document.getElementById('fm-ins').value=f.insurance;document.getElementById('fm-from').value=f.periodFrom||'';document.getElementById('fm-to').value=f.periodTo||'';document.getElementById('fm-amount').value=f.totalClaimed||'';document.getElementById('fm-status').value=f.status==='settled'?'submitted':f.status;document.getElementById('fm-notes').value=f.notes||'';openModal('modal-fac');}
+function exportClaim(asCsv){
+  if(!can('factures')&&!can('reports'))return toast('No permission.',true);
+  const ins=document.getElementById('cl-ins').value;
+  const from=document.getElementById('cl-from').value;
+  const to=document.getElementById('cl-to').value;
+  let sales=D.sales.filter(s=>s.payer==='insurance');
+  if(ins)sales=sales.filter(s=>s.insurance===ins);
+  if(from)sales=sales.filter(s=>s.date>=from);
+  if(to)sales=sales.filter(s=>s.date<=to);
+  sales.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.createdAt||0)-(b.createdAt||0));
+  if(!sales.length)return toast('No insurance sales match those filters.',true);
+  // build one row per medicine line
+  const rows=[];let n=0;
+  let tTot=0,tIns=0,tPat=0;
+  sales.forEach(s=>{
+    const cov=s.coverage||0;
+    (s.items||[]).forEach(it=>{
+      const line=it.lineTotal!=null?it.lineTotal:(it.qty*it.unitPrice);
+      const insShare=Math.round(line*cov/100);
+      const patShare=line-insShare;
+      n++;tTot+=line;tIns+=insShare;tPat+=patShare;
+      rows.push({
+        'No':n,
+        'Date':s.date,
+        'Patient':s.customer||'—',
+        'Insurer':s.insurance,
+        'Medicine':it.name,
+        'Qty':it.qty,
+        'Unit Price (UGX)':it.unitPrice,
+        'Total (UGX)':line,
+        ['Insurance '+cov+'% (UGX)']:insShare,
+        ['Patient '+(100-cov)+'% (UGX)']:patShare
+      });
+    });
+  });
+  // normalise the % column headers (coverage can vary per sale) -> use generic headers
+  const header=['No','Date','Patient','Insurer','Medicine','Qty','Unit Price (UGX)','Total (UGX)','Insurance Share (UGX)','Patient Co-pay (UGX)'];
+  const data=rows.map(r=>{
+    const insKey=Object.keys(r).find(k=>k.startsWith('Insurance '));
+    const patKey=Object.keys(r).find(k=>k.startsWith('Patient '));
+    return [r['No'],r['Date'],r['Patient'],r['Insurer'],r['Medicine'],r['Qty'],r['Unit Price (UGX)'],r['Total (UGX)'],r[insKey],r[patKey]];
+  });
+  const title='Mwendo Foods Distributors Ltd — Insurance Claim';
+  const sub=(ins||'All insurers')+'   |   '+(from||'start')+' to '+(to||'today');
+  const totalRow=['','','','','','TOTAL','',tTot,tIns,tPat];
+  const fnameBase='Mwendo_claim_'+(ins||'all')+'_'+(from||'')+'_'+(to||'')+'.';
+
+  if(asCsv){
+    const all=[header,...data,[],totalRow];
+    const csv=all.map(r=>r.map(c=>{const v=(c==null?'':String(c));return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',')).join('\r\n');
+    const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fnameBase+'csv';a.click();
+    toast('CSV downloaded ('+n+' lines).');return;
+  }
+  if(typeof XLSX==='undefined')return toast('Excel library still loading — try again in a moment, or use CSV.',true);
+  const aoa=[[title],[sub],[],header,...data,[],totalRow];
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols']=[{wch:5},{wch:12},{wch:22},{wch:12},{wch:26},{wch:6},{wch:14},{wch:14},{wch:18},{wch:18}];
+  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:9}},{s:{r:1,c:0},e:{r:1,c:9}}];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Claim');
+  XLSX.writeFile(wb,fnameBase+'xlsx');
+  toast('Excel downloaded ('+n+' lines).');
+}
+async function delFac(id){if(!(can('canDelete')||isMD()))return toast('No permission.',true);if(!confirm('Delete this facture?'))return;await db.collection('factures').doc(id).delete();toast('Deleted.');}
+function openPayModal(id){
+  if(!can('factures'))return toast('No permission.',true);
+  payFacId=id;const f=D.facs.find(x=>x.id===id);
+  const out=(f.totalClaimed||0)-(f.totalReceived||0)-(f.totalDeducted||0);
+  document.getElementById('pay-info').innerHTML=`<b>${esc(f.insurance)}</b> · ${fmtD(f.periodFrom)}–${fmtD(f.periodTo)}<br>Billed ${fmt(f.totalClaimed)} · Outstanding <b>${fmt(out)}</b>`;
+  document.getElementById('py-date').value=today();
+  document.getElementById('py-amount').value='';document.getElementById('py-deduct').value='0';
+  ['py-reason','py-ref'].forEach(id=>document.getElementById(id).value='');
+  openModal('modal-pay');
+}
+async function savePay(settle){
+  if(!can('factures'))return toast('No permission.',true);
+  const amount=Number(document.getElementById('py-amount').value)||0;if(!amount)return toast('Enter payment amount.',true);
+  const f=D.facs.find(x=>x.id===payFacId);
+  const deduct=Number(document.getElementById('py-deduct').value)||0;
+  const payment={date:document.getElementById('py-date').value,amount,deducted:deduct,deductReason:document.getElementById('py-reason').value.trim(),ref:document.getElementById('py-ref').value.trim(),by:U.user.uid};
+  const newRec=(f.totalReceived||0)+amount,newDed=(f.totalDeducted||0)+deduct;
+  const newStatus=settle?'settled':'submitted';
+  try{
+    const batch=db.batch();
+    batch.update(db.collection('factures').doc(payFacId),{payments:firebase.firestore.FieldValue.arrayUnion(payment),totalReceived:newRec,totalDeducted:newDed,status:newStatus});
+    const bx=db.collection('bankTx').doc();
+    batch.set(bx,{date:payment.date,type:'credit',amount,description:`Account payment: ${f.insurance} (${fmtD(f.periodFrom)}–${fmtD(f.periodTo)})`,category:'insurance_payment',ref:payFacId,by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});
+    await batch.commit();toast('✓ Payment recorded → bank');closeModal('modal-pay');
+  }catch(e){toast('Error: '+e.message,true);}
+}
+
+/* =================== BANK =================== */
+function calcBankBalance(){return (D.settings.openingBalance||0)+D.bankTx.reduce((s,t)=>s+(t.type==='credit'?t.amount:-t.amount),0);}
+function onBankType(){
+  const type=document.getElementById('bk-type').value;
+  const sel=document.getElementById('bk-cat');const lab=document.getElementById('bk-cat-label');if(!sel)return;
+  const cur=sel.value;
+  if(type==='debit'){
+    if(lab)lab.textContent='Expense category';
+    sel.innerHTML=allExpCat().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  }else{
+    if(lab)lab.textContent='Category';
+    sel.innerHTML='<option value="patient_cash">Cash deposit</option><option value="other">Other</option>';
+  }
+  if(cur&&[...sel.options].some(o=>o.value===cur))sel.value=cur;
+}
+function openBankModal(){if(!can('bank'))return toast('No permission.',true);document.getElementById('bk-date').value=today();['bk-amount','bk-desc'].forEach(id=>document.getElementById(id).value='');document.getElementById('bk-type').value='credit';onBankType();openModal('modal-bank');}
+async function saveBankTx(){
+  if(!can('bank'))return toast('No permission.',true);
+  const amount=Number(document.getElementById('bk-amount').value)||0;if(!amount)return toast('Enter amount.',true);
+  const type=document.getElementById('bk-type').value;
+  const cat=document.getElementById('bk-cat').value;
+  const date=document.getElementById('bk-date').value;
+  const desc=document.getElementById('bk-desc').value.trim();
+  // Money out (a withdrawal) is also recorded as an expense, under the category chosen here.
+  const makeExpense=type==='debit';
+  try{
+    const batch=db.batch();
+    const bx=db.collection('bankTx').doc();
+    batch.set(bx,{date,type,amount,description:desc||(makeExpense?('Withdrawal — '+cat):cat.replace(/_/g,' ')),category:makeExpense?'withdrawal':cat,expenseCategory:makeExpense?cat:'',by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});
+    if(makeExpense){
+      const ex=db.collection('expenses').doc();
+      batch.set(ex,{date,category:cat,amount,vendor:'',desc:desc||'Bank withdrawal',fromWithdrawal:true,bankRef:bx.id,by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});
+    }
+    await batch.commit();
+    showOk('bank-ok','✓ Saved!');toast(makeExpense?('Withdrawal saved & recorded as expense ('+cat+').'):'Transaction saved.');closeModal('modal-bank');
+  }catch(e){toast('Error: '+e.message,true);}
+}
+function openSettingBalance(){if(!isMD())return toast('Managing Director only.',true);document.getElementById('ob-amount').value=D.settings.openingBalance||'';document.getElementById('ob-date').value=D.settings.openingDate||today();openModal('modal-balance');}
+async function saveOpeningBalance(){await db.collection('settings').doc('main').set({openingBalance:Number(document.getElementById('ob-amount').value)||0,openingDate:document.getElementById('ob-date').value},{merge:true});closeModal('modal-balance');toast('Opening balance set.');}
+function renderBank(){
+  const bal=calcBankBalance();
+  const cred=D.bankTx.filter(t=>t.type==='credit').reduce((s,t)=>s+t.amount,0);
+  const deb=D.bankTx.filter(t=>t.type==='debit').reduce((s,t)=>s+t.amount,0);
+  const bk=document.getElementById('bank-kpis');if(bk)bk.innerHTML=`
+    <div class="kpi pu"><div class="kpi-label">Current Balance</div><div class="kpi-val pur">UGX ${fmt(bal)}</div><div class="kpi-sub">Opening: UGX ${fmt(D.settings.openingBalance||0)}</div></div>
+    <div class="kpi gr"><div class="kpi-label">Total In</div><div class="kpi-val pos">UGX ${fmt(cred)}</div></div>
+    <div class="kpi rd"><div class="kpi-label">Total Out</div><div class="kpi-val neg">UGX ${fmt(deb)}</div></div>`;
+}
+function renderBankFiltered(){
+  const tb=document.getElementById('bank-body');if(!tb)return;
+  const d=document.getElementById('bk-view-date')?document.getElementById('bk-view-date').value:'';
+  let rows=D.bankTx.slice();if(d)rows=rows.filter(t=>t.date===d);
+  rows.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const canDel=can('canDelete')||isMD();
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="7" class="empty">${d?'No transactions for this date.':'No transactions yet.'}</td></tr>`;return;}
+  tb.innerHTML=rows.map(t=>`<tr>
+    <td>${fmtD(t.date)}</td>
+    <td style="font-size:12px">${esc(t.description||'—')}</td>
+    <td><span class="bd ${t.category==='insurance_payment'?'bg-b':t.category==='sale_cash'?'bg-g':t.category==='stock_purchase'?'bg-o':t.type==='debit'?'bg-r':'bg-gr'}">${esc((t.category||'').replace(/_/g,' ')||'—')}</span></td>
+    <td style="color:var(--ok);font-weight:${t.type==='credit'?'700':'400'}">${t.type==='credit'?fmt(t.amount):'—'}</td>
+    <td style="color:var(--err);font-weight:${t.type==='debit'?'700':'400'}">${t.type==='debit'?fmt(t.amount):'—'}</td>
+    <td style="font-size:11px;color:var(--t2)">${esc(t.byName||'')}</td>
+    <td>${canDel?`<button class="btn btn-d sm" onclick="delBankTx('${t.id}')">Del</button>`:''}</td>
+  </tr>`).join('');
+}
+async function delBankTx(id){if(!(can('canDelete')||isMD()))return toast('No permission.',true);if(!confirm('Delete this transaction? Any expense recorded from this withdrawal will be removed too.'))return;
+  try{const batch=db.batch();batch.delete(db.collection('bankTx').doc(id));
+  (D.exps||[]).filter(e=>e.bankRef===id&&e.fromWithdrawal).forEach(e=>batch.delete(db.collection('expenses').doc(e.id)));
+  await batch.commit();toast('Deleted.');}catch(e){toast('Error: '+e.message,true);}}
+
+/* =================== DASHBOARD =================== */
+function renderDash(){
+  if(!document.getElementById('p-dashboard').classList.contains('on')&&!document.getElementById('dash-kpis').innerHTML){}
+  const now=new Date();
+  const inMonth=d=>{const x=new Date(d+'T00:00:00');return x.getMonth()===now.getMonth()&&x.getFullYear()===now.getFullYear();};
+  const mSales=D.sales.filter(s=>inMonth(s.date));
+  const mExps=D.exps.filter(e=>inMonth(e.date));
+  const rev=mSales.reduce((s,x)=>s+(x.total||0),0);
+  const cost=mSales.reduce((s,x)=>s+(x.cost||0),0);
+  const profit=rev-cost;
+  const exp=mExps.reduce((s,x)=>s+(x.amount||0),0);
+  const net=profit-exp;
+  const cash=mSales.reduce((s,x)=>s+(x.patientPortion||0),0);
+  const outstanding=D.facs.filter(f=>f.status!=='settled').reduce((s,f)=>s+((f.totalClaimed||0)-(f.totalReceived||0)-(f.totalDeducted||0)),0);
+  const bankBal=calcBankBalance();
+  const meds=D.meds.filter(m=>m.active!==false);
+  const low=meds.filter(m=>(m.stock||0)<=lowLevel(m)).length;
+  const stockVal=meds.reduce((s,m)=>s+(m.stock||0)*Number(m.costPrice||0),0);
+  const mn=now.toLocaleDateString('en',{month:'long',year:'numeric'});
+  document.getElementById('dash-month').textContent=mn;
+  const k=document.getElementById('dash-kpis');
+  if(k)k.innerHTML=`
+    <div class="kpi gr"><div class="kpi-label">Sales Revenue</div><div class="kpi-val pos">UGX ${fmt(rev)}</div><div class="kpi-sub">${mSales.length} sales</div></div>
+    <div class="kpi tl"><div class="kpi-label">Gross Profit</div><div class="kpi-val tlc">UGX ${fmt(profit)}</div><div class="kpi-sub">revenue − cost of goods</div></div>
+    <div class="kpi rd"><div class="kpi-label">Expenses</div><div class="kpi-val neg">UGX ${fmt(exp)}</div></div>
+    <div class="kpi ${net>=0?'gr':'rd'}"><div class="kpi-label">Net Profit</div><div class="kpi-val ${net>=0?'pos':'neg'}">UGX ${fmt(net)}</div><div class="kpi-sub">profit − expenses</div></div>
+    <div class="kpi gd"><div class="kpi-label">Cash Taken</div><div class="kpi-val gld">UGX ${fmt(cash)}</div><div class="kpi-sub">private + co-pays</div></div>
+    <div class="kpi or"><div class="kpi-label">Account Receivables</div><div class="kpi-val" style="color:var(--warn)">UGX ${fmt(outstanding)}</div></div>
+    <div class="kpi pu"><div class="kpi-label">Cash & Bank</div><div class="kpi-val pur">UGX ${fmt(bankBal)}</div></div>
+    <div class="kpi bl"><div class="kpi-label">Stock Value</div><div class="kpi-val blu">UGX ${fmt(stockVal)}</div><div class="kpi-sub">${low} low/out</div></div>`;
+
+  // expiring soon / expired
+  const expEl=document.getElementById('dash-expiry');
+  if(expEl){
+    const expRows=meds.map(m=>({m,e:expiryInfo(m)})).filter(x=>(x.m.stock||0)>0&&(x.e.state==='soon'||x.e.state==='expired')).sort((a,b)=>a.e.days-b.e.days).slice(0,15);
+    expEl.innerHTML=expRows.length?expRows.map(({m,e})=>{
+      const isExp=e.state==='expired';
+      const badge=isExp?'<span class="pill p-out">Expired</span>':`<span class="pill p-low">${e.days} days</span>`;
+      const rb=remainingBatches(m).find(b=>b.expiry===e.date);const bq=rb?rb.qty:(m.stock||0);
+      const disp=can('inventory_edit')?`<button class="btn btn-d sm" onclick="switchPanel('inventory');openDispose('${m.id}')">Dispose</button>`:`<button class="btn btn-s sm" onclick="switchPanel('inventory');openMedModal('${m.id}')">Open</button>`;
+      return `<tr class="${isExp?'outrow':'lowrow'}"><td>${esc(m.name)}</td><td>${bq}</td><td>${fmtD(e.date)}</td><td>${badge}</td><td>${disp}</td></tr>`;
+    }).join(''):'<tr><td colspan="5" class="empty">Nothing expiring within 90 days.</td></tr>';
+  }
+
+  // low stock table
+  const lowRows=meds.filter(m=>(m.stock||0)<=lowLevel(m)).sort((a,b)=>(a.stock||0)-(b.stock||0)).slice(0,12);
+  document.getElementById('dash-low').innerHTML=lowRows.length?lowRows.map(m=>`<tr class="${(m.stock||0)<=0?'outrow':'lowrow'}"><td>${esc(m.name)}</td><td><span class="pill ${(m.stock||0)<=0?'p-out':'p-low'}">${m.stock||0}</span></td><td>${lowLevel(m)}</td><td><button class="btn btn-s sm" onclick="switchPanel('inventory');openStockIn('${m.id}')">Restock</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">All good — nothing low.</td></tr>';
+
+  // requests
+  const reqRows=D.requests.filter(r=>r.status!=='stocked').sort((a,b)=>(b.count||0)-(a.count||0)).slice(0,8);
+  document.getElementById('dash-req').innerHTML=reqRows.length?reqRows.map(r=>`<tr><td>${esc(r.name)}</td><td><span class="pill ${r.count>=5?'p-out':r.count>=3?'p-low':'p-ok'}">${r.count||1}×</span></td><td>${r.status==='ordered'?'<span class="bd bg-b">Ordered</span>':'<span class="bd bg-o">Pending</span>'}</td><td>${fmtD(r.lastDate)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">No pending requests.</td></tr>';
+
+  // receivables
+  const insOut={};D.facs.filter(f=>f.status!=='settled').forEach(f=>{if(!insOut[f.insurance])insOut[f.insurance]={b:0,r:0};insOut[f.insurance].b+=f.totalClaimed||0;insOut[f.insurance].r+=(f.totalReceived||0)+(f.totalDeducted||0);});
+  const rk=Object.keys(insOut);
+  document.getElementById('dash-recv').innerHTML=rk.length?rk.map(k=>`<tr><td><span class="itag">${esc(k)}</span></td><td>${fmt(insOut[k].b)}</td><td>${fmt(insOut[k].r)}</td><td style="font-weight:700;color:var(--warn)">${fmt(insOut[k].b-insOut[k].r)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">No outstanding receivables.</td></tr>';
+
+  // recent
+  const all=[
+    ...D.sales.slice(0,12).map(s=>({date:s.date,t:'sale',desc:`Sale — ${s.payer==='insurance'?s.insurance:'Walk-in'}`,amt:s.total})),
+    ...D.exps.slice(0,12).map(e=>({date:e.date,t:'exp',desc:`Expense — ${e.category}`,amt:e.amount})),
+    ...D.stockin.slice(0,12).map(s=>({date:s.date,t:'stock',desc:`Stock in — ${s.name} ×${s.qty}`,amt:s.total}))
+  ].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,15);
+  document.getElementById('dash-recent').innerHTML=all.length?all.map(x=>`<tr><td>${fmtD(x.date)}</td><td>${x.t==='sale'?'<span class="bd bg-g">Sale</span>':x.t==='exp'?'<span class="bd bg-r">Expense</span>':'<span class="bd bg-o">Stock In</span>'}</td><td>${esc(x.desc)}</td><td style="font-weight:700;color:${x.t!=='sale'?'var(--err)':'inherit'}">${fmt(x.amt)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">No activity yet.</td></tr>';
+
+  renderDashCharts();
+}
+function renderDashCharts(){
+  if(typeof Chart==='undefined')return;
+  const now=new Date();const labels=[],sData=[],eData=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);labels.push(d.toLocaleDateString('en',{month:'short'}));
+    const inM=x=>{const t=new Date(x+'T00:00:00');return t.getMonth()===d.getMonth()&&t.getFullYear()===d.getFullYear();};
+    sData.push(D.sales.filter(s=>inM(s.date)).reduce((a,b)=>a+(b.total||0),0));
+    eData.push(D.exps.filter(s=>inM(s.date)).reduce((a,b)=>a+(b.amount||0),0));}
+  const c1=document.getElementById('ch-trend');
+  if(c1){if(chTrend)chTrend.destroy();chTrend=new Chart(c1,{type:'bar',data:{labels,datasets:[{label:'Sales',data:sData,backgroundColor:'#16a085'},{label:'Expenses',data:eData,backgroundColor:'#c0392b'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{ticks:{callback:v=>fmt(v)}}}}});}
+  const mSales=D.sales.filter(s=>{const t=new Date(s.date+'T00:00:00');return t.getMonth()===now.getMonth()&&t.getFullYear()===now.getFullYear();});
+  const byPayer={};mSales.forEach(s=>{const k=s.payer==='insurance'?s.insurance:'Walk-in';byPayer[k]=(byPayer[k]||0)+(s.total||0);});
+  const c2=document.getElementById('ch-payer');
+  if(c2){if(chPayer)chPayer.destroy();const keys=Object.keys(byPayer);chPayer=new Chart(c2,{type:'doughnut',data:{labels:keys.length?keys:['No sales'],datasets:[{data:keys.length?keys.map(k=>byPayer[k]):[1],backgroundColor:['#16a085','#1f6feb','#d97706','#7c3aed','#0891b2','#c0392b','#566']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});}
+}
+
+/* =================== REPORTS =================== */
+function inRange(d){if(fFrom&&d<fFrom)return false;if(fTo&&d>fTo)return false;return true;}
+function setMonth(){const n=new Date();fFrom=new Date(n.getFullYear(),n.getMonth(),1).toISOString().slice(0,10);fTo=new Date(n.getFullYear(),n.getMonth()+1,0).toISOString().slice(0,10);const a=document.getElementById('rf-from'),b=document.getElementById('rf-to');if(a)a.value=fFrom;if(b)b.value=fTo;renderReports();}
+function setYear(){const n=new Date();fFrom=n.getFullYear()+'-01-01';fTo=n.getFullYear()+'-12-31';const a=document.getElementById('rf-from'),b=document.getElementById('rf-to');if(a)a.value=fFrom;if(b)b.value=fTo;renderReports();}
+function applyFilter(){fFrom=document.getElementById('rf-from').value||null;fTo=document.getElementById('rf-to').value||null;renderReports();}
+function renderReports(){
+  if(!document.getElementById('p-reports'))return;
+  const sales=D.sales.filter(s=>inRange(s.date));
+  const exps=D.exps.filter(e=>inRange(e.date));
+  const rev=sales.reduce((s,x)=>s+(x.total||0),0);
+  const cost=sales.reduce((s,x)=>s+(x.cost||0),0);
+  const profit=rev-cost;
+  const exp=exps.reduce((s,x)=>s+(x.amount||0),0);
+  const net=profit-exp;
+  const k=document.getElementById('rep-kpis');
+  if(k)k.innerHTML=`
+    <div class="kpi gr"><div class="kpi-label">Revenue</div><div class="kpi-val pos">UGX ${fmt(rev)}</div><div class="kpi-sub">${sales.length} sales</div></div>
+    <div class="kpi bl"><div class="kpi-label">Cost of Goods</div><div class="kpi-val blu">UGX ${fmt(cost)}</div></div>
+    <div class="kpi tl"><div class="kpi-label">Gross Profit</div><div class="kpi-val tlc">UGX ${fmt(profit)}</div></div>
+    <div class="kpi rd"><div class="kpi-label">Expenses</div><div class="kpi-val neg">UGX ${fmt(exp)}</div></div>
+    <div class="kpi ${net>=0?'gr':'rd'}"><div class="kpi-label">Net Profit</div><div class="kpi-val ${net>=0?'pos':'neg'}">UGX ${fmt(net)}</div></div>`;
+  // by payer
+  const byP={};sales.forEach(s=>{const k=s.payer==='insurance'?s.insurance:'Walk-in (cash)';if(!byP[k])byP[k]={c:0,r:0,co:0};byP[k].c++;byP[k].r+=s.total||0;byP[k].co+=s.cost||0;});
+  const pt=document.getElementById('rep-payer');
+  const pk=Object.keys(byP);
+  if(pt)pt.innerHTML=pk.length?pk.map(k=>`<tr><td><span class="itag">${esc(k)}</span></td><td>${byP[k].c}</td><td style="font-weight:700">${fmt(byP[k].r)}</td><td>${fmt(byP[k].co)}</td><td style="color:var(--ok);font-weight:700">${fmt(byP[k].r-byP[k].co)}</td></tr>`).join('')+`<tr class="tot"><td>TOTAL</td><td>${sales.length}</td><td>${fmt(rev)}</td><td>${fmt(cost)}</td><td>${fmt(profit)}</td></tr>`:'<tr><td colspan="5" class="empty">No sales in this period.</td></tr>';
+  // top meds
+  const byM={};sales.forEach(s=>(s.items||[]).forEach(it=>{if(!byM[it.name])byM[it.name]={q:0,r:0,p:0};byM[it.name].q+=it.qty;byM[it.name].r+=it.lineTotal;byM[it.name].p+=(it.unitPrice-Number(it.cost||0))*it.qty;}));
+  const top=Object.keys(byM).map(n=>({n,...byM[n]})).sort((a,b)=>b.r-a.r).slice(0,15);
+  const tt=document.getElementById('rep-top');
+  if(tt)tt.innerHTML=top.length?top.map(m=>`<tr><td><b>${esc(m.n)}</b></td><td>${m.q}</td><td style="font-weight:700">${fmt(m.r)}</td><td style="color:var(--ok)">${fmt(m.p)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">No sales in this period.</td></tr>';
+  // expenses by cat
+  const byE={};exps.forEach(e=>{if(!byE[e.category])byE[e.category]={c:0,a:0};byE[e.category].c++;byE[e.category].a+=e.amount||0;});
+  const ek=Object.keys(byE).sort((a,b)=>byE[b].a-byE[a].a);
+  const et=document.getElementById('rep-exp');
+  if(et)et.innerHTML=ek.length?ek.map(k=>`<tr><td><span class="itag">${esc(k)}</span></td><td>${byE[k].c}</td><td style="font-weight:700;color:var(--err)">${fmt(byE[k].a)}</td></tr>`).join('')+`<tr class="tot"><td>TOTAL</td><td></td><td>${fmt(exp)}</td></tr>`:'<tr><td colspan="3" class="empty">No expenses in this period.</td></tr>';
+}
+
+/* =================== USERS =================== */
+function renderUsers(){
+  if(!canAdmin())return;
+  const pend=D.users.filter(u=>!u.role);
+  const active=D.users.filter(u=>u.role);
+  const roleOpts=Object.keys(ROLE_LABEL).filter(r=>r!=='md'||isMD()).map(r=>`<option value="${r}">${ROLE_LABEL[r]}</option>`).join('');
+  const pt=document.getElementById('users-pending');
+  if(pt)pt.innerHTML=pend.length?pend.map(u=>`<tr><td>${esc(u.name||'—')}</td><td style="font-size:12px">${esc(u.email)}</td><td><select onchange="setRole('${u.id}',this.value)"><option value="">— assign —</option>${roleOpts}</select></td></tr>`).join(''):'<tr><td colspan="3" class="empty">No pending users.</td></tr>';
+  const at=document.getElementById('users-active');
+  if(at)at.innerHTML=active.length?active.map(u=>{
+    const me=u.id===U.user.uid;const isThisMD=u.role==='md';
+    const canChange=isMD()&&!me&&!isThisMD;
+    return `<tr><td>${esc(u.name||'—')}${me?' <span style="font-size:11px;color:var(--t3)">(you)</span>':''}</td><td style="font-size:12px">${esc(u.email)}</td>
+      <td>${canChange?`<select onchange="setRole('${u.id}',this.value)">${Object.keys(ROLE_LABEL).filter(r=>r!=='md').map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${ROLE_LABEL[r]}</option>`).join('')}</select>`:`<span class="rc rc-${u.role}">${ROLE_LABEL[u.role]||u.role}</span>`}</td>
+      <td>${canChange?`<button class="btn btn-d sm" onclick="removeUser('${u.id}')">Remove</button>`:''}</td></tr>`;
+  }).join(''):'<tr><td colspan="4" class="empty">No active users.</td></tr>';
+}
+async function setRole(uid,role){if(!isMD())return toast('Managing Director only.',true);if(!role)return;await db.collection('users').doc(uid).update({role});toast('Role assigned.');}
+async function removeUser(uid){if(!isMD())return toast('Managing Director only.',true);if(!confirm('Remove this user\'s access? (They keep their login but lose their role.)'))return;await db.collection('users').doc(uid).update({role:null});toast('Access removed.');}
+function renderRoleGuide(){
+  const el=document.getElementById('role-guide');if(!el)return;
+  el.innerHTML=Object.keys(ROLE_DESC).map(r=>`<div class="role-card"><h4><span class="rc rc-${r}">${ROLE_LABEL[r]}</span></h4><p>${ROLE_DESC[r]}</p></div>`).join('');
+}
+
+/* =================== SETTINGS =================== */
+function renderSettings(){
+  const ic=document.getElementById('ins-chips');
+  if(ic)ic.innerHTML=allIns().map(i=>{const custom=(D.settings.insurances||[]).some(x=>x.name===i.name);return `<span class="chip">${esc(i.name)} <b>${i.coverage}%</b>${custom?`<span class="x" onclick="removeIns('${esc(i.name)}')">✕</span>`:'<span style="font-size:10px;color:var(--t3)">default</span>'}</span>`;}).join('');
+  const mc=document.getElementById('mcat-chips');
+  if(mc)mc.innerHTML=allMedCat().map(c=>{const custom=(D.settings.medCats||[]).includes(c);return `<span class="chip">${esc(c)}${custom?`<span class="x" onclick="removeMedCat('${esc(c)}')">✕</span>`:''}</span>`;}).join('');
+  const ec=document.getElementById('ecat-chips');
+  if(ec)ec.innerHTML=allExpCat().map(c=>{const custom=(D.settings.expCats||[]).includes(c);return `<span class="chip">${esc(c)}${custom?`<span class="x" onclick="removeExpCat('${esc(c)}')">✕</span>`:''}</span>`;}).join('');
+}
+async function addIns(){if(!isMD())return toast('MD only.',true);const name=document.getElementById('set-ins-name').value.trim().toUpperCase();const cov=Math.min(100,Math.max(0,Number(document.getElementById('set-ins-cov').value)||0));if(!name)return toast('Enter a name.',true);const list=(D.settings.insurances||[]).filter(i=>i.name!==name);list.push({name,coverage:cov});await db.collection('settings').doc('main').set({insurances:list},{merge:true});document.getElementById('set-ins-name').value='';toast('Insurance saved.');}
+async function removeIns(name){if(!isMD())return;const list=(D.settings.insurances||[]).filter(i=>i.name!==name);await db.collection('settings').doc('main').set({insurances:list},{merge:true});}
+async function addMedCat(){if(!isMD())return toast('MD only.',true);const c=document.getElementById('set-mcat').value.trim();if(!c)return;const list=[...(D.settings.medCats||[])];if(!list.includes(c))list.push(c);await db.collection('settings').doc('main').set({medCats:list},{merge:true});document.getElementById('set-mcat').value='';}
+async function removeMedCat(c){if(!isMD())return;await db.collection('settings').doc('main').set({medCats:(D.settings.medCats||[]).filter(x=>x!==c)},{merge:true});}
+async function addExpCat(){if(!isMD())return toast('MD only.',true);const c=document.getElementById('set-ecat').value.trim();if(!c)return;const list=[...(D.settings.expCats||[])];if(!list.includes(c))list.push(c);await db.collection('settings').doc('main').set({expCats:list},{merge:true});document.getElementById('set-ecat').value='';}
+async function removeExpCat(c){if(!isMD())return;await db.collection('settings').doc('main').set({expCats:(D.settings.expCats||[]).filter(x=>x!==c)},{merge:true});}
+
+function renderPermMatrix(){
+  const el=document.getElementById('perm-grid');if(!el||!isMD())return;
+  const roles=Object.keys(DFLT_PERMS);
+  let html='<table><thead><tr><th>Feature</th>'+roles.map(r=>`<th>${ROLE_LABEL[r]}</th>`).join('')+'</tr></thead><tbody>';
+  FEATS.forEach(f=>{
+    html+=`<tr><td style="font-weight:600">${FEAT_LABELS[f]}</td>`;
+    roles.forEach(r=>{const p=(D.settings.permissions&&D.settings.permissions[r])||DFLT_PERMS[r];const on=p[f]===1||p[f]===true;html+=`<td style="text-align:center"><input type="checkbox" ${on?'checked':''} onchange="setPerm('${r}','${f}',this.checked)"></td>`;});
+    html+='</tr>';
+  });
+  html+='</tbody></table>';el.innerHTML=html;
+}
+async function setPerm(role,feat,on){if(!isMD())return;if(!D.settings.permissions[role])D.settings.permissions[role]={...DFLT_PERMS[role]};D.settings.permissions[role][feat]=on?1:0;try{await db.collection('permissions').doc(role).set({[feat]:on?1:0},{merge:true});applyTabVisibility();toast('Permission updated.');}catch(e){toast('Error: '+e.message,true);}}
+
+function exportAll(){
+  const data={exportedAt:new Date().toISOString(),medicines:D.meds,sales:D.sales,stockin:D.stockin,requests:D.requests,expenses:D.exps,factures:D.facs,bankTx:D.bankTx,settings:D.settings};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mwendo-backup-'+today()+'.json';a.click();
+}
+
+/* MODAL helpers */
+function openModal(id){document.getElementById(id).classList.add('on');}
+function closeModal(id){document.getElementById(id).classList.remove('on');}
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on');}));
+
+/* INACTIVITY */
+let inactTimer=null,warnTimer=null;
+function startInactTimer(){resetInactTimer();['click','keydown','touchstart','mousemove'].forEach(ev=>document.addEventListener(ev,resetInactTimer,{passive:true}));}
+function resetInactTimer(){clearTimeout(inactTimer);clearTimeout(warnTimer);const b=document.getElementById('inact-banner');if(b)b.style.display='none';warnTimer=setTimeout(()=>{const bn=document.getElementById('inact-banner');if(bn)bn.style.display='block';},4*60*1000);inactTimer=setTimeout(()=>{toast('Signed out for inactivity.');doLogout();},5*60*1000);}
+function stopInactTimer(){clearTimeout(inactTimer);clearTimeout(warnTimer);}
+
+
+/* =================== BARCODE SCANNER =================== */
+let barcodeMode=false;
+let barcodeBuffer='';
+let barcodeTimer=null;
+const BARCODE_MIN_LEN=4;
+const BARCODE_SPEED_MS=80; // chars typed faster than this = scanner
+
+function toggleBarcodeMode(){
+  barcodeMode=!barcodeMode;
+  const btn=document.getElementById('scan-btn');
+  const ind=document.getElementById('scan-indicator');
+  if(btn){btn.textContent=barcodeMode?'⛔ Stop':'📷 Scan';btn.style.background=barcodeMode?'var(--ok)':'var(--pm)';}
+  if(ind)ind.classList.toggle('on',barcodeMode);
+  if(barcodeMode)toast('Barcode scanner active — scan a product');
+}
+
+// Global keydown listener for hardware barcode scanner (fires Enter after code)
+document.addEventListener('keydown',function(e){
+  if(!barcodeMode)return;
+  if(e.key==='Enter'){
+    // scanner sent Enter after the barcode
+    if(barcodeBuffer.length>=BARCODE_MIN_LEN){
+      const code=barcodeBuffer.trim();
+      barcodeBuffer='';
+      clearTimeout(barcodeTimer);
+      handleBarcodeScan(code);
+    }
+    barcodeBuffer='';
+    return;
+  }
+  // accumulate characters
+  if(e.key.length===1){
+    barcodeBuffer+=e.key;
+    clearTimeout(barcodeTimer);
+    barcodeTimer=setTimeout(()=>{barcodeBuffer='';},500);
+  }
+});
+
+function handleBarcodeScan(code){
+  // Try to find product by barcode (stored in m.generic field = barcode/SKU)
+  const m=D.meds.find(x=>x.active!==false&&(String(x.generic||'').trim()===code||String(x.barcode||'').trim()===code));
+  if(m){
+    addToCart(m.id);
+    toast('✓ '+m.name+' added');
+  } else {
+    // Try partial match on longer barcodes (some scanners add leading zeros)
+    const fallback=D.meds.find(x=>x.active!==false&&(String(x.generic||'').trim().endsWith(code)||code.endsWith(String(x.generic||'').trim())));
+    if(fallback){addToCart(fallback.id);toast('✓ '+fallback.name+' added');}
+    else{
+      toast('Barcode not found: '+code,true);
+      // Populate search box with barcode so user can look manually
+      const s=document.getElementById('sl-search');if(s){s.value=code;renderMedSearch();}
+    }
+  }
+}
+
+// Also handle barcode typed directly into the search box (scanner without Enter key)
+let searchBarcodeTimer=null;
+const origRenderMedSearch=renderMedSearch;
+function renderMedSearch(){
+  const q=(document.getElementById('sl-search').value||'').trim();
+  // Check if this looks like a pure numeric barcode (all digits, len >= 4)
+  if(/^\d{4,}$/.test(q)){
+    clearTimeout(searchBarcodeTimer);
+    searchBarcodeTimer=setTimeout(()=>{
+      const m=D.meds.find(x=>x.active!==false&&String(x.generic||'').trim()===q);
+      if(m){addToCart(m.id);document.getElementById('sl-search').value='';origRenderMedSearch();return;}
+    },300);
+  }
+  origRenderMedSearch();
+}
+
+
+/* =================== MWENDO DEFAULT PRODUCTS =================== */
+const MWENDO_PRODUCTS=[
+  {name:'SUGAR - LUGAZI',category:'SUGAR',unit:'kg',costPrice:3500,pricePrivate:4000,generic:'34382',reorderLevel:50},
+  {name:'SUGAR - KALIRO',category:'SUGAR',unit:'kg',costPrice:3200,pricePrivate:3600,generic:'34310',reorderLevel:50},
+  {name:'SUGAR - KAKIRA (50KGS)',category:'SUGAR',unit:'bag',costPrice:3500,pricePrivate:4000,generic:'34346',reorderLevel:20},
+  {name:'SUGAR - KAKIRA PACKED (1 KG)',category:'SUGAR',unit:'kg',costPrice:3700,pricePrivate:5000,generic:'34348',reorderLevel:100},
+  {name:'SUGAR KYENJOJO (KGS)',category:'SUGAR',unit:'kg',costPrice:3500,pricePrivate:4000,generic:'34347',reorderLevel:50},
+  {name:'AZAM WHEAT FLOUR (2kg)',category:'WHEAT FLOUR',unit:'packet',costPrice:6500,pricePrivate:7000,generic:'34286',reorderLevel:30},
+  {name:'KASWA WHEAT FLOUR (2KG)',category:'WHEAT FLOUR',unit:'packet',costPrice:6300,pricePrivate:6500,generic:'34311',reorderLevel:30},
+  {name:'SUPREME WHEAT FLOUR (2KG)',category:'WHEAT FLOUR',unit:'packet',costPrice:6500,pricePrivate:7000,generic:'6166000116906',reorderLevel:30},
+  {name:'FARINA WHEAT FLOUR',category:'WHEAT FLOUR',unit:'packet',costPrice:6300,pricePrivate:6500,generic:'40581',reorderLevel:30},
+  {name:'PEMBE WHEAT FLOUR (2KG)',category:'WHEAT FLOUR',unit:'packet',costPrice:6300,pricePrivate:6500,generic:'34328',reorderLevel:30},
+  {name:'SALT HABALI BIG (500G)',category:'SALT',unit:'pack',costPrice:600,pricePrivate:800,generic:'6161100790421',reorderLevel:100},
+  {name:'SALT BAHALI SMALL (250G)',category:'SALT',unit:'pack',costPrice:350,pricePrivate:500,generic:'34340',reorderLevel:100},
+  {name:'KAY SALT (KG)',category:'SALT',unit:'kg',costPrice:1140,pricePrivate:1500,generic:'34312',reorderLevel:50},
+  {name:'BEANS MASAVU (KGS)',category:'BEANS',unit:'kg',costPrice:4100,pricePrivate:4400,generic:'34288',reorderLevel:50},
+  {name:'BEANS MIXED (KGS)',category:'BEANS',unit:'kg',costPrice:3100,pricePrivate:3300,generic:'34289',reorderLevel:50},
+  {name:'BEANS NAMBAALE (KGS)',category:'BEANS',unit:'kg',costPrice:2700,pricePrivate:3200,generic:'34290',reorderLevel:50},
+  {name:'BEANS YELLOW (KGS)',category:'BEANS',unit:'kg',costPrice:3700,pricePrivate:4000,generic:'34291',reorderLevel:50},
+  {name:'PEAS (KGS)',category:'GRAINS',unit:'kg',costPrice:5900,pricePrivate:6900,generic:'34326',reorderLevel:30},
+  {name:'POP CORN GRAIN (KGS)',category:'GRAINS',unit:'kg',costPrice:1700,pricePrivate:2000,generic:'34330',reorderLevel:30},
+  {name:'G NUTS - SEEDS (KGS)',category:'GRAINS',unit:'kg',costPrice:6600,pricePrivate:7000,generic:'34308',reorderLevel:20},
+  {name:'CASSAVA FLOUR - KASAWO',category:'FLOUR',unit:'kg',costPrice:1700,pricePrivate:2000,generic:'34293',reorderLevel:50},
+  {name:'GNUTS POUNDED',category:'FLOUR',unit:'kg',costPrice:6700,pricePrivate:7500,generic:'34414',reorderLevel:20},
+  {name:'WABUYINZA MAIZE FLOUR (Kgs)',category:'FLOUR',unit:'kg',costPrice:2100,pricePrivate:2500,generic:'34426',reorderLevel:50},
+  {name:'MAIZE FLOUR KASAWO EXTRA',category:'FLOUR',unit:'kg',costPrice:2100,pricePrivate:2500,generic:'40809',reorderLevel:50},
+  {name:'MAIZE FLOUR MUGULUSI',category:'FLOUR',unit:'kg',costPrice:2100,pricePrivate:2500,generic:'45576',reorderLevel:50},
+  {name:'MAIZE FLOUR NAKAWUKA',category:'FLOUR',unit:'kg',costPrice:1900,pricePrivate:2500,generic:'40869',reorderLevel:50},
+  {name:'MILLET FLOUR BUSHERA',category:'FLOUR',unit:'kg',costPrice:2500,pricePrivate:4500,generic:'34314',reorderLevel:30},
+  {name:'RICE FLOUR KYAMAGERO',category:'FLOUR',unit:'kg',costPrice:3800,pricePrivate:4000,generic:'34424',reorderLevel:20},
+  {name:'RICE FLOUR KASAWO (KGS)',category:'FLOUR',unit:'kg',costPrice:3600,pricePrivate:4200,generic:'34333',reorderLevel:20},
+  {name:'SOYA FLOUR (KGS)',category:'FLOUR',unit:'kg',costPrice:3700,pricePrivate:4000,generic:'34345',reorderLevel:20},
+  {name:'RICE BEYENGE (Kgs)',category:'RICE',unit:'kg',costPrice:4800,pricePrivate:5500,generic:'34332',reorderLevel:50},
+  {name:'RICE SUPER I EXTRA (kgs)',category:'RICE',unit:'kg',costPrice:4500,pricePrivate:5000,generic:'34334',reorderLevel:50},
+  {name:'RICE SUPER II (KGS)',category:'RICE',unit:'kg',costPrice:4200,pricePrivate:4500,generic:'34335',reorderLevel:50},
+  {name:'RICE SUPER III (KGS)',category:'RICE',unit:'kg',costPrice:3800,pricePrivate:4000,generic:'40688',reorderLevel:50},
+  {name:'CHAPA NYOTA BLUE (BARS)',category:'SOAP',unit:'bar',costPrice:2300,pricePrivate:2800,generic:'34378',reorderLevel:50},
+  {name:'WHITE STAR SOAP',category:'SOAP',unit:'bar',costPrice:5500,pricePrivate:6000,generic:'6161107776220',reorderLevel:30},
+  {name:'SOAP - JAMAA (BARS)',category:'SOAP',unit:'bar',costPrice:5500,pricePrivate:6000,generic:'6161101667142',reorderLevel:30},
+  {name:'SOAP MAGIC',category:'SOAP',unit:'bar',costPrice:320,pricePrivate:500,generic:'45699',reorderLevel:100},
+  {name:'BAKING POWDER CHAPA MANDASHI',category:'BAKING POWDER',unit:'pack',costPrice:805,pricePrivate:1000,generic:'6161101661713',reorderLevel:50},
+  {name:'COOKING OIL - FORTUNE 1 LTR',category:'COOKING OIL',unit:'bottle',costPrice:7400,pricePrivate:7600,generic:'6161107010560',reorderLevel:30},
+  {name:'COOKING OIL - FORTUNE 1/2 LTR',category:'COOKING OIL',unit:'bottle',costPrice:3400,pricePrivate:3800,generic:'6161107010553',reorderLevel:30},
+  {name:'COOKING OIL - NILE 20L JERRYCAN',category:'COOKING OIL',unit:'jerrycan',costPrice:129000,pricePrivate:131000,generic:'34301',reorderLevel:5},
+  {name:'COOKING OIL - ROKI 1L',category:'COOKING OIL',unit:'bottle',costPrice:7500,pricePrivate:8000,generic:'6161103121468',reorderLevel:30},
+  {name:'COOKING OIL - STARGOLDY 1 LTR',category:'COOKING OIL',unit:'bottle',costPrice:7000,pricePrivate:7500,generic:'34304',reorderLevel:30},
+  {name:'COOKING OIL - STARGOLDY 1/2 LTR',category:'COOKING OIL',unit:'bottle',costPrice:3400,pricePrivate:3800,generic:'34305',reorderLevel:30},
+  {name:'COOKING OIL - STARGOLDY 10L JERRYCAN',category:'COOKING OIL',unit:'jerrycan',costPrice:67500,pricePrivate:74000,generic:'34306',reorderLevel:10},
+  {name:'COOKING OIL - SUNDAY 1/2L',category:'COOKING OIL',unit:'bottle',costPrice:3300,pricePrivate:3600,generic:'769503695570',reorderLevel:30},
+  {name:'COOKING OIL - SUNDAY 1L',category:'COOKING OIL',unit:'bottle',costPrice:6500,pricePrivate:7000,generic:'769503695617',reorderLevel:30},
+  {name:'COOKING OIL - SUNDAY 3L',category:'COOKING OIL',unit:'bottle',costPrice:21000,pricePrivate:24000,generic:'769503695624',reorderLevel:15},
+  {name:'COOKING OIL - SUNDAY 5L',category:'COOKING OIL',unit:'bottle',costPrice:33300,pricePrivate:36000,generic:'769503695501',reorderLevel:10},
+  {name:'COOKING OIL - SUNDAY 20L',category:'COOKING OIL',unit:'jerrycan',costPrice:129000,pricePrivate:131000,generic:'769503695556',reorderLevel:5},
+  {name:'COOKING OIL - NTAKE THUPU 25ML',category:'COOKING OIL',unit:'sachet',costPrice:240,pricePrivate:500,generic:'6164005058238',reorderLevel:200},
+  {name:'COOKING OIL - NTAKE THUPU 50ML',category:'COOKING OIL',unit:'sachet',costPrice:500,pricePrivate:700,generic:'34317',reorderLevel:200},
+  {name:'COOKING OIL - NTAKE THUPU 100ML',category:'COOKING OIL',unit:'bottle',costPrice:830,pricePrivate:1000,generic:'34316',reorderLevel:100},
+  {name:'COOKING OIL - NTAKE THUPU 200ML',category:'COOKING OIL',unit:'bottle',costPrice:1500,pricePrivate:2000,generic:'34325',reorderLevel:100},
+  {name:'COOKING OIL - NTAKE THUPU 1/2L',category:'COOKING OIL',unit:'bottle',costPrice:3400,pricePrivate:3600,generic:'34318',reorderLevel:30},
+  {name:'COOKING OIL - NTAKE THUPU 1L',category:'COOKING OIL',unit:'bottle',costPrice:7000,pricePrivate:8000,generic:'34321',reorderLevel:30},
+  {name:'COOKING OIL - NTAKE THUPU 3L',category:'COOKING OIL',unit:'bottle',costPrice:20800,pricePrivate:24000,generic:'34322',reorderLevel:15},
+  {name:'COOKING OIL - NTAKE THUPU 5L',category:'COOKING OIL',unit:'bottle',costPrice:33200,pricePrivate:35000,generic:'34323',reorderLevel:10},
+  {name:'COOKING OIL - NTAKE THUPU 10L',category:'COOKING OIL',unit:'jerrycan',costPrice:66300,pricePrivate:69000,generic:'34319',reorderLevel:5},
+  {name:'COOKING OIL - NTAKE THUPU 20L',category:'COOKING OIL',unit:'jerrycan',costPrice:132600,pricePrivate:134600,generic:'34324',reorderLevel:5},
+  {name:'MACRON - SANTA LUCIA (BIG)',category:'PASTA & NOODLES',unit:'pack',costPrice:2900,pricePrivate:4000,generic:'8000139950278',reorderLevel:30},
+  {name:'MACRON - SANTA LUCIA (SMALL)',category:'PASTA & NOODLES',unit:'pack',costPrice:1600,pricePrivate:2000,generic:'8000139911583',reorderLevel:50},
+  {name:'PK CHEWING GUM (Yellow)',category:'CHEWING GUM',unit:'box',costPrice:10000,pricePrivate:11000,generic:'6221134006889',reorderLevel:20},
+  {name:'PRESTIGE MARGARINE',category:'BUTTER & MARGARINE',unit:'pack',costPrice:3200,pricePrivate:4000,generic:'34331',reorderLevel:30},
+  {name:'ROYCO BEEF (50g)',category:'SEASONINGS',unit:'pack',costPrice:840,pricePrivate:1000,generic:'6161115174346',reorderLevel:100},
+  {name:'ROYCO CHICKEN (50g)',category:'SEASONINGS',unit:'pack',costPrice:2000,pricePrivate:1000,generic:'6161115174353',reorderLevel:100}
+];
+
+async function loadDefaultProducts(){
+  if(!db)return;
+  const existing=await db.collection('medicines').limit(1).get();
+  if(!existing.empty)return; // already has products
+  const batch=db.batch();
+  MWENDO_PRODUCTS.forEach(p=>{
+    const ref=db.collection('medicines').doc();
+    batch.set(ref,{...p,stock:0,insPrices:{},active:true,createdAt:Date.now()});
+  });
+  await batch.commit();
+  toast('✓ '+MWENDO_PRODUCTS.length+' Mwendo products loaded!');
+}
+
+/* BOOT */
+(function boot(){
+  const stored=localStorage.getItem('kago_cfg');
+  const cfg=KAGO_CFG||(stored?JSON.parse(stored):null);
+  if(cfg){initFB(cfg);}else{show('screen-setup');}
+})();
+</script>
+</body>
+</html>
