@@ -8,6 +8,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mwendo">
 <meta name="theme-color" content="#b45309">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Mwendo Foods Distributors — Management System</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -138,7 +142,7 @@ tr.tot td{font-weight:800;border-top:2px solid var(--s2);background:var(--s1)}
 /* role chips */
 .rc{padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
 .rc-md{background:linear-gradient(135deg,#1f6feb,#3b82f6)}.rc-owner{background:#0e5e4f}.rc-manager{background:#1565c0}
-.rc-pharmacist{background:#0e7c66}.rc-cashier{background:#7c3aed}.rc-stock{background:#b45309}.rc-accountant{background:#0891b2}.rc-viewer{background:#566}
+.rc-supervisor{background:#0e7c66}.rc-cashier{background:#7c3aed}.rc-stock{background:#b45309}.rc-accountant{background:#0891b2}.rc-viewer{background:#566}
 
 /* MODAL */
 .modal{position:fixed;inset:0;background:rgba(10,30,25,.55);display:none;align-items:flex-start;justify-content:center;z-index:60;padding:18px;overflow-y:auto}
@@ -148,13 +152,13 @@ tr.tot td{font-weight:800;border-top:2px solid var(--s2);background:var(--s1)}
 .modal-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 
 /* SELL / POS */
-.med-search-list{max-height:280px;overflow-y:auto;border:1.5px solid var(--s2);border-radius:10px;margin-top:8px}
-.med-opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--s1);cursor:pointer}
-.med-opt:last-child{border-bottom:none}
-.med-opt:hover{background:var(--s1)}
-.med-opt .mo-name{font-weight:700;font-size:13px}
-.med-opt .mo-meta{font-size:11px;color:var(--t3)}
-.med-opt .mo-price{margin-left:auto;font-weight:800;color:var(--pm);font-size:13px;white-space:nowrap}
+.prod-search-list{max-height:280px;overflow-y:auto;border:1.5px solid var(--s2);border-radius:10px;margin-top:8px}
+.prod-opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--s1);cursor:pointer}
+.prod-opt:last-child{border-bottom:none}
+.prod-opt:hover{background:var(--s1)}
+.prod-opt .po-name{font-weight:700;font-size:13px}
+.prod-opt .po-meta{font-size:11px;color:var(--t3)}
+.prod-opt .po-price{margin-left:auto;font-weight:800;color:var(--pm);font-size:13px;white-space:nowrap}
 .cart-qty{width:54px;padding:6px;border:1.5px solid var(--s3);border-radius:7px;text-align:center;font-size:13px}
 .cart-price{width:84px;padding:6px;border:1.5px solid var(--s3);border-radius:7px;text-align:right;font-size:13px}
 .tot-box{background:var(--s1);border-radius:12px;padding:14px 16px;margin-top:12px}
@@ -305,16 +309,16 @@ tr.tot td{font-weight:800;border-top:2px solid var(--s2);background:var(--s1)}
       </div>
       <div class="card">
         <div class="card-h">⚠️ Low / Out of Stock</div>
-        <div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Stock</th><th>Reorder</th><th></th></tr></thead><tbody id="dash-low"></tbody></table></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Product</th><th>Stock</th><th>Reorder</th><th></th></tr></thead><tbody id="dash-low"></tbody></table></div>
       </div>
     </div>
     <div class="card">
       <div class="card-h">⏳ Expiring Soon / Expired</div>
-      <div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Stock</th><th>Expiry</th><th>Status</th><th></th></tr></thead><tbody id="dash-expiry"></tbody></table></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Product</th><th>Stock</th><th>Expiry</th><th>Status</th><th></th></tr></thead><tbody id="dash-expiry"></tbody></table></div>
     </div>
     <div class="card">
       <div class="card-h">🔥 Most Requested Products</div>
-      <div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Times asked</th><th>Status</th><th>Last asked</th></tr></thead><tbody id="dash-req"></tbody></table></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Product</th><th>Times asked</th><th>Status</th><th>Last asked</th></tr></thead><tbody id="dash-req"></tbody></table></div>
     </div>
     <div class="card">
       <div class="card-h">Outstanding Account Receivables</div>
@@ -345,17 +349,17 @@ tr.tot td{font-weight:800;border-top:2px solid var(--s2);background:var(--s1)}
       <div class="fl" style="margin-bottom:6px">
         <label>Add product — type name or scan barcode</label>
         <div style="display:flex;gap:8px;align-items:center">
-          <input id="sl-search" placeholder="Search by name or scan barcode…" oninput="renderMedSearch()" autocomplete="off" style="flex:1">
+          <input id="sl-search" placeholder="Search product by name or barcode…" oninput="renderMedSearch()" autocomplete="off" style="flex:1">
           <button class="barcode-btn" onclick="toggleBarcodeMode()" id="scan-btn" title="Toggle barcode scanner mode">📷 Scan</button>
         </div>
         <div class="scan-indicator" id="scan-indicator">📡 Barcode scanner active — scan any product barcode</div>
       </div>
-      <div class="med-search-list" id="sl-results"></div>
+      <div class="prod-search-list" id="sl-results"></div>
     </div>
 
     <div class="card">
       <div class="card-h">Current Sale</div>
-      <div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Qty</th><th>Unit Price</th><th>Total</th><th></th></tr></thead><tbody id="cart-body"></tbody></table></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Total</th><th></th></tr></thead><tbody id="cart-body"></tbody></table></div>
       <div class="tot-box" id="cart-totals"></div>
       <div class="fl" style="margin-top:12px"><label>Sale notes (optional)</label><input id="sl-notes" placeholder="optional"></div>
       <div style="display:flex;gap:10px;margin-top:8px">
@@ -377,22 +381,22 @@ tr.tot td{font-weight:800;border-top:2px solid var(--s2);background:var(--s1)}
     <div class="kpis" id="inv-kpis"></div>
     <div class="card">
       <div class="card-h">
-        Medicines
+        Products
         <span style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-s sm" onclick="openStockIn()">📦 Receive Stock</button>
-          <button class="btn btn-p sm" onclick="openMedModal()">+ Add Medicine</button>
+          <button class="btn btn-s sm" onclick="openStockIn()">📦 Receive Delivery</button>
+          <button class="btn btn-p sm" onclick="openMedModal()">+ Add Product</button>
         </span>
       </div>
       <div class="row3" style="margin-bottom:12px">
         <div class="fl" style="margin:0"><label>Search / Barcode</label><input id="inv-search" placeholder="name or barcode…" oninput="renderInventory()"></div>
         <div class="fl" style="margin:0"><label>Category</label><select id="inv-cat" onchange="renderInventory()"><option value="">All</option></select></div>
-        <div class="fl" style="margin:0"><label>Filter</label><select id="inv-flt" onchange="renderInventory()"><option value="">All medicines</option><option value="low">Low / out of stock</option><option value="out">Out of stock only</option><option value="hidden">Hidden / inactive</option><option value="expiring">Expiring soon / expired</option></select></div>
+        <div class="fl" style="margin:0"><label>Filter</label><select id="inv-flt" onchange="renderInventory()"><option value="">All products</option><option value="low">Low / out of stock</option><option value="out">Out of stock only</option><option value="hidden">Hidden / inactive</option><option value="expiring">Expiring soon / expired</option></select></div>
       </div>
       <div class="tbl-wrap"><table><thead><tr><th>Product</th><th>Group</th><th>Stock</th><th>Purchase Price</th><th>Selling Price</th><th>Barcode/SKU</th><th></th></tr></thead><tbody id="inv-body"></tbody></table></div>
     </div>
     <div class="card">
-      <div class="card-h">Recent Stock Received</div>
-      <div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Medicine</th><th>Qty</th><th>Unit Cost</th><th>Total</th><th>Supplier</th><th>By</th><th></th></tr></thead><tbody id="stockin-body"></tbody></table></div>
+      <div class="card-h">Recent Delivery Received</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Product</th><th>Qty</th><th>Unit Cost</th><th>Total</th><th>Supplier</th><th>By</th><th></th></tr></thead><tbody id="deliveries-body"></tbody></table></div>
     </div>
   </div>
 
@@ -403,7 +407,7 @@ tr.tot td{font-weight:800;border-top:2px solid var(--s2);background:var(--s1)}
     <div class="card">
       <div class="card-h">Reorder List <button class="btn btn-p sm" onclick="openReqModal()">+ Add Item</button></div>
       <div class="note">When a product is requested again, tap <b>+1</b> to bump its demand count. Mark <b>Ordered</b> once you've placed a purchase order, and <b>Stocked</b> when the delivery arrives.</div>
-      <div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Times asked</th><th>Status</th><th>Last asked</th><th>Notes</th><th></th></tr></thead><tbody id="req-body"></tbody></table></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Product</th><th>Times asked</th><th>Status</th><th>Last asked</th><th>Notes</th><th></th></tr></thead><tbody id="req-body"></tbody></table></div>
     </div>
   </div>
 
@@ -491,8 +495,8 @@ tr.tot td{font-weight:800;border-top:2px solid var(--s2);background:var(--s1)}
       <div class="tbl-wrap"><table><thead><tr><th>Channel</th><th>Sales</th><th>Revenue</th><th>Cost</th><th>Gross Profit</th></tr></thead><tbody id="rep-payer"></tbody></table></div>
     </div>
     <div class="card">
-      <div class="card-h">Top Selling Medicines</div>
-      <div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Qty sold</th><th>Revenue</th><th>Gross Profit</th></tr></thead><tbody id="rep-top"></tbody></table></div>
+      <div class="card-h">Top Selling Products</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Product</th><th>Qty sold</th><th>Revenue</th><th>Gross Profit</th></tr></thead><tbody id="rep-top"></tbody></table></div>
     </div>
     <div class="card">
       <div class="card-h">Expenses by Category</div>
@@ -579,21 +583,21 @@ tr.tot td{font-weight:800;border-top:2px solid var(--s2);background:var(--s1)}
     </div>
     <div class="fl"><label>Wholesale account prices (optional overrides per account)</label><div id="m-ins-prices" class="row2"></div></div>
     <div class="row3">
-      <div class="fl"><label>Expiry date (if applicable)</label><input id="m-expiry" type="date"></div>
+      <div class="fl"><label>Best Before / Expiry (optional)</label><input id="m-expiry" type="date"></div>
       <div class="fl"><label>Shelf / location (optional)</label><input id="m-location" placeholder="e.g. Shelf A3, Fridge"></div>
       <div class="fl"><label>Supplier (optional)</label><input id="m-supplier"></div>
     </div>
     <div class="modal-foot">
       <button class="btn btn-s" onclick="closeModal('modal-med')">Cancel</button>
-      <button class="btn btn-p" onclick="saveMed()">Save Medicine</button>
+      <button class="btn btn-p" onclick="saveMed()">Save Product</button>
     </div>
   </div>
 </div>
 
-<div class="modal" id="modal-stockin">
+<div class="modal" id="modal-deliveries">
   <div class="modal-box">
-    <div class="modal-h">Receive Stock / Delivery</div>
-    <div class="fl"><label>Medicine</label><select id="si-med"></select></div>
+    <div class="modal-h">Receive Delivery</div>
+    <div class="fl"><label>Product</label><select id="si-med"></select></div>
     <div class="row3">
       <div class="fl"><label>Date</label><input id="si-date" type="date"></div>
       <div class="fl"><label>Quantity received</label><input id="si-qty" type="number" min="0"></div>
@@ -602,12 +606,12 @@ tr.tot td{font-weight:800;border-top:2px solid var(--s2);background:var(--s1)}
     <div class="row3">
       <div class="fl"><label>Supplier</label><input id="si-supplier"></div>
       <div class="fl"><label>Invoice / Ref</label><input id="si-ref"></div>
-      <div class="fl"><label>Expiry date (this batch)</label><input id="si-expiry" type="date"></div>
+      <div class="fl"><label>Best Before (optional)</label><input id="si-expiry" type="date"></div>
     </div>
-    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:8px"><input type="checkbox" id="si-updatecost" checked style="width:17px;height:17px"> Update the medicine's cost price to this unit cost</label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:8px"><input type="checkbox" id="si-updatecost" checked style="width:17px;height:17px"> Update the product's cost price to this unit cost</label>
     <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:8px"><input type="checkbox" id="si-paynow" style="width:17px;height:17px"> Record payment now as a cash/bank outflow</label>
     <div class="modal-foot">
-      <button class="btn btn-s" onclick="closeModal('modal-stockin')">Cancel</button>
+      <button class="btn btn-s" onclick="closeModal('modal-deliveries')">Cancel</button>
       <button class="btn btn-p" onclick="saveStockIn()">Add to Stock</button>
     </div>
   </div>
@@ -615,14 +619,14 @@ tr.tot td{font-weight:800;border-top:2px solid var(--s2);background:var(--s1)}
 
 <div class="modal" id="modal-dispose">
   <div class="modal-box">
-    <div class="modal-h">Dispose / Write-off Stock</div>
+    <div class="modal-h">Write-off / Dispose Product</div>
     <p id="disp-name" style="font-weight:700;margin:0 0 10px"></p>
     <div class="row3">
       <div class="fl"><label>Quantity to remove</label><input id="disp-qty" type="number" min="0" oninput="dispTotal()"></div>
       <div class="fl"><label>Cost per unit (UGX)</label><input id="disp-cost" type="number" min="0" oninput="dispTotal()"></div>
       <div class="fl"><label>Reason</label><select id="disp-reason"><option>Expired</option><option>Damaged</option><option>Lost</option><option>Other</option></select></div>
     </div>
-    <p style="font-size:13px;color:var(--t2);margin:4px 0 0">This is money already spent on stock now thrown away. It will be removed from stock and recorded as an expense (category “Stock write-off”): <b id="disp-total">UGX 0</b></p>
+    <p style="font-size:13px;color:var(--t2);margin:4px 0 0">This is money already spent on stock now thrown away. It will be removed from stock and recorded as an expense (category “Write-off”): <b id="disp-total">UGX 0</b></p>
     <div class="modal-foot">
       <button class="btn btn-s" onclick="closeModal('modal-dispose')">Cancel</button>
       <button class="btn btn-d" onclick="disposeStock()">Remove &amp; Record Loss</button>
@@ -632,10 +636,10 @@ tr.tot td{font-weight:800;border-top:2px solid var(--s2);background:var(--s1)}
 
 <div class="modal" id="modal-req">
   <div class="modal-box">
-    <div class="modal-h">Add Requested Medicine</div>
-    <div class="fl"><label>Medicine name *</label><input id="rq-name" placeholder="e.g. Insulin glargine"></div>
+    <div class="modal-h">Add Requested Product</div>
+    <div class="fl"><label>Product name *</label><input id="rq-name" placeholder="e.g. e.g. SUNFLOWER OIL 5L"></div>
     <div class="fl"><label>Notes (who asked, brand, dose…)</label><input id="rq-notes"></div>
-    <p style="font-size:12px;color:var(--t2)">If the medicine is already on the list, this will just add +1 to its demand count.</p>
+    <p style="font-size:12px;color:var(--t2)">If the product is already on the list, this will just add +1 to its demand count.</p>
     <div class="modal-foot">
       <button class="btn btn-s" onclick="closeModal('modal-req')">Cancel</button>
       <button class="btn btn-p" onclick="saveReq()">Add</button>
@@ -732,7 +736,7 @@ tr.tot td{font-weight:800;border-top:2px solid var(--s2);background:var(--s1)}
 
 /* ----- OPTIONAL: hardcode your Firebase config here -----
    Leave as null to use the on-screen Setup form (recommended for first run).
-   Once you have your pharmacy's Firebase project, paste the config object here
+   Once you have your Firebase project, paste the config object here
    and the Setup screen will be skipped on every device. */
 const KAGO_CFG = {
   apiKey: "AIzaSyAB1s-lvfJrD9j1CnJHVDmbcZ2coAzJIMI",
@@ -750,27 +754,27 @@ const DFLT_INS=[
 const DFLT_MED_CAT=['SUGAR','WHEAT FLOUR','SALT','BEANS','GRAINS','FLOUR','RICE','SOAP','BAKING POWDER','COOKING OIL','PASTA & NOODLES','CHEWING GUM','BUTTER & MARGARINE','SEASONINGS','OTHER'];
 const DFLT_EXP_CAT=['Rent','Staff Salaries','Electricity','Water','Fuel & Transport','Internet & Airtime','Cleaning','Equipment & Repairs','Licenses & Fees','Bank Charges','Packaging','Loading & Labour','Administration','Other'];
 
-const FEATS=['dashboard','sell','inventory','inventory_edit','stockin','requests','expenses','factures','bank','reports','outstanding','users','canDelete'];
-const FEAT_LABELS={dashboard:'Dashboard',sell:'Sell Products',inventory:'View Inventory',inventory_edit:'Add/Edit Products & Prices',stockin:'Receive Stock',requests:'Requested Medicines',expenses:'Expenses',factures:'Factures & Payments',bank:'Cash & Bank',reports:'Reports',outstanding:'Outstanding Receivables',users:'Manage Users',canDelete:'Delete Entries'};
+const FEATS=['dashboard','sell','inventory','inventory_edit','deliveries','requests','expenses','factures','bank','reports','outstanding','users','canDelete'];
+const FEAT_LABELS={dashboard:'Dashboard',sell:'Sell Products',inventory:'View Inventory',inventory_edit:'Add/Edit Products & Prices',deliveries:'Receive Delivery',requests:'Reorder Requests',expenses:'Expenses',factures:'Factures & Payments',bank:'Cash & Bank',reports:'Reports',outstanding:'Outstanding Receivables',users:'Manage Users',canDelete:'Delete Entries'};
 
 const DFLT_PERMS={
-  owner:      {dashboard:1,sell:1,inventory:1,inventory_edit:1,stockin:1,requests:1,expenses:1,factures:1,bank:1,reports:1,outstanding:1,users:1,canDelete:1},
-  manager:    {dashboard:1,sell:1,inventory:1,inventory_edit:1,stockin:1,requests:1,expenses:1,factures:1,bank:1,reports:1,outstanding:1,users:0,canDelete:1},
-  pharmacist: {dashboard:1,sell:1,inventory:1,inventory_edit:1,stockin:1,requests:1,expenses:1,factures:0,bank:1,reports:1,outstanding:1,users:0,canDelete:0},
-  cashier:    {dashboard:0,sell:1,inventory:1,inventory_edit:0,stockin:0,requests:1,expenses:0,factures:0,bank:0,reports:0,outstanding:0,users:0,canDelete:0},
-  stock:      {dashboard:0,sell:0,inventory:1,inventory_edit:1,stockin:1,requests:1,expenses:0,factures:0,bank:0,reports:0,outstanding:0,users:0,canDelete:0},
-  accountant: {dashboard:1,sell:0,inventory:1,inventory_edit:0,stockin:0,requests:0,expenses:1,factures:1,bank:1,reports:1,outstanding:1,users:0,canDelete:0},
-  viewer:     {dashboard:1,sell:0,inventory:1,inventory_edit:0,stockin:0,requests:0,expenses:0,factures:0,bank:0,reports:1,outstanding:1,users:0,canDelete:0}
+  owner:      {dashboard:1,sell:1,inventory:1,inventory_edit:1,deliveries:1,requests:1,expenses:1,factures:1,bank:1,reports:1,outstanding:1,users:1,canDelete:1},
+  manager:    {dashboard:1,sell:1,inventory:1,inventory_edit:1,deliveries:1,requests:1,expenses:1,factures:1,bank:1,reports:1,outstanding:1,users:0,canDelete:1},
+  supervisor: {dashboard:1,sell:1,inventory:1,inventory_edit:1,deliveries:1,requests:1,expenses:1,factures:0,bank:1,reports:1,outstanding:1,users:0,canDelete:0},
+  cashier:    {dashboard:0,sell:1,inventory:1,inventory_edit:0,deliveries:0,requests:1,expenses:0,factures:0,bank:0,reports:0,outstanding:0,users:0,canDelete:0},
+  stock:      {dashboard:0,sell:0,inventory:1,inventory_edit:1,deliveries:1,requests:1,expenses:0,factures:0,bank:0,reports:0,outstanding:0,users:0,canDelete:0},
+  accountant: {dashboard:1,sell:0,inventory:1,inventory_edit:0,deliveries:0,requests:0,expenses:1,factures:1,bank:1,reports:1,outstanding:1,users:0,canDelete:0},
+  viewer:     {dashboard:1,sell:0,inventory:1,inventory_edit:0,deliveries:0,requests:0,expenses:0,factures:0,bank:0,reports:1,outstanding:1,users:0,canDelete:0}
 };
-const ROLE_LABEL={md:'Managing Director',owner:'Owner',manager:'Manager',pharmacist:'Pharmacist',cashier:'Cashier',stock:'Stock Keeper',accountant:'Accountant',viewer:'Viewer'};
+const ROLE_LABEL={md:'Managing Director',owner:'Owner',manager:'Manager',supervisor:'Supervisor',cashier:'Cashier',stock:'Stock Keeper',accountant:'Accountant',viewer:'Viewer'};
 const ROLE_DESC={
   owner:'Full access to everything, including adding/removing users and deleting records \u2014 equal to the Managing Director.',
-  manager:'Runs the pharmacy day-to-day. Everything except user management; can delete entries.',
-  pharmacist:'Sells, manages stock & prices, records expenses, sees money and reports.',
-  cashier:'Processes sales and logs reorder requests.',
-  stock:'Manages inventory, receives deliveries, records reorder requests.',
-  accountant:'Expenses, factures, bank, and reports. No selling.',
-  viewer:'Read-only: dashboard, inventory and reports.'
+  manager:'Runs the distribution business day-to-day. Everything except user management; can delete entries.',
+  supervisor:'Sells, manages stock & prices, records expenses, sees money and reports.',
+  cashier:'Processes walk-in and wholesale sales, logs reorder requests.',
+  stock:'Manages product inventory, receives supplier deliveries, records reorder requests.',
+  accountant:'Handles expenses, invoices, bank and financial reports. No selling access.',
+  viewer:'Read-only access to dashboard, product inventory and reports.'
 };
 
 const isMD=()=>U.role==='md'||U.role==='owner';
@@ -786,7 +790,7 @@ const canAdmin=()=>U.role&&(isMD()||U.role==='manager'||can('users'));
 
 let db,auth,app;
 let U={user:null,role:null,name:null};
-let D={meds:[],sales:[],stockin:[],requests:[],exps:[],facs:[],bankTx:[],users:[],settings:{insurances:[],medCats:[],expCats:[],lowDefault:20,openingBalance:0,openingDate:'',permissions:{}}};
+let D={meds:[],sales:[],deliveries:[],requests:[],exps:[],facs:[],bankTx:[],users:[],settings:{insurances:[],medCats:[],expCats:[],lowDefault:20,openingBalance:0,openingDate:'',permissions:{}}};
 let unsubs=[];
 let cart=[];
 let facEditId=null,payFacId=null,medEditId=null;
@@ -965,9 +969,9 @@ function setupListeners(){
     const u=q.onSnapshot(s=>{D[key]=s.docs.map(d=>({id:d.id,...d.data()}));if(cb)cb();},e=>console.warn(col,e));
     unsubs.push(u);
   };
-  listen('medicines','meds','name',()=>{populateDDs();renderInventory();renderMedSearch();renderDash();renderReports();updateDots();});
+  listen('products','meds','name',()=>{populateDDs();renderInventory();renderMedSearch();renderDash();renderReports();updateDots();});
   listen('sales','sales','createdAt',()=>{renderTodaySales();renderDash();renderReports();renderBankFiltered();});
-  listen('stockin','stockin','createdAt',()=>{renderStockInList();});
+  listen('deliveries','deliveries','createdAt',()=>{renderStockInList();});
   listen('requests','requests','count',()=>{renderRequests();renderDash();updateDots();});
   listen('expenses','exps','createdAt',()=>{renderExpList();renderDash();renderReports();});
   listen('factures','facs','createdAt',()=>{renderFacs();renderDash();renderReports();});
@@ -1036,13 +1040,13 @@ function renderMedSearch(){
   const q=(document.getElementById('sl-search').value||'').toLowerCase();
   const list=D.meds.filter(m=>m.active!==false&&(!q||m.name.toLowerCase().includes(q)||(m.generic||'').toLowerCase().includes(q))).slice(0,40);
   const el=document.getElementById('sl-results');
-  if(!list.length){el.innerHTML=`<div class="med-opt" style="cursor:default"><span class="mo-meta">${D.meds.length?'No match.':'No products yet — add some in the Inventory tab.'}</span></div>`;return;}
+  if(!list.length){el.innerHTML=`<div class="prod-opt" style="cursor:default"><span class="po-meta">${D.meds.length?'No products match.':'No products yet — add some in the Inventory tab.'}</span></div>`;return;}
   el.innerHTML=list.map(m=>{
     const out=(m.stock||0)<=0,low=(m.stock||0)<=lowLevel(m);
     const dp=defaultPrice(m);
-    const priceTag=(dp===''||dp==null)?'<span class="mo-price" style="color:var(--t3);font-weight:500">type price</span>':`<span class="mo-price">UGX ${fmt(dp)}</span>`;
-    return `<div class="med-opt" onclick="addToCart('${m.id}')">
-      <span><span class="mo-name">${esc(m.name)}</span><br><span class="mo-meta">${esc(m.category||'')} · stock ${m.stock||0} ${out?'<b style=color:var(--err)>OUT</b>':low?'<b style=color:var(--warn)>LOW</b>':''}${m.location?` · 📍 ${esc(m.location)}`:''}${(()=>{const e=expiryInfo(m);if(e.state==='expired')return ` · <b style="color:var(--err)">⏳ EXPIRED ${fmtD(e.date)}</b>`;if(e.state==='soon')return ` · <b style="color:var(--warn)">⏳ exp ${fmtD(e.date)}</b>`;if(e.state==='ok')return ` · exp ${fmtD(e.date)}`;return '';})()}</span></span>
+    const priceTag=(dp===''||dp==null)?'<span class="po-price" style="color:var(--t3);font-weight:500">type price</span>':`<span class="po-price">UGX ${fmt(dp)}</span>`;
+    return `<div class="prod-opt" onclick="addToCart('${m.id}')">
+      <span><span class="po-name">${esc(m.name)}</span><br><span class="po-meta">${esc(m.category||'')} · stock ${m.stock||0} ${out?'<b style=color:var(--err)>OUT</b>':low?'<b style=color:var(--warn)>LOW</b>':''}${m.location?` · 📍 ${esc(m.location)}`:''}${(()=>{const e=expiryInfo(m);if(e.state==='expired')return ` · <b style="color:var(--err)">⏳ EXPIRED ${fmtD(e.date)}</b>`;if(e.state==='soon')return ` · <b style="color:var(--warn)">⏳ exp ${fmtD(e.date)}</b>`;if(e.state==='ok')return ` · exp ${fmtD(e.date)}`;return '';})()}</span></span>
       ${priceTag}
     </div>`;
   }).join('');
@@ -1059,7 +1063,7 @@ function rmCart(idx){cart.splice(idx,1);renderCart();}
 function clearCart(){cart=[];document.getElementById('sl-notes').value='';document.getElementById('sl-cust').value='';renderCart();}
 function renderCart(){
   const tb=document.getElementById('cart-body');
-  if(!cart.length){tb.innerHTML='<tr><td colspan="5" class="empty">No items yet. Search and tap a medicine above.</td></tr>';}
+  if(!cart.length){tb.innerHTML='<tr><td colspan="5" class="empty">No items yet. Search and tap a product above.</td></tr>';}
   else tb.innerHTML=cart.map((it,i)=>{
     const m=getMed(it.medId);const over=m&&it.qty>(m.stock||0);
     return `<tr${over?' class="lowrow"':''}>
@@ -1086,15 +1090,15 @@ function renderCart(){
 }
 async function completeSale(){
   if(!can('sell'))return toast('No permission to sell.',true);
-  if(!cart.length)return toast('Add at least one medicine.',true);
+  if(!cart.length)return toast('Add at least one product.',true);
   const date=document.getElementById('sl-date').value||today();
   const payer=document.getElementById('sl-payer').value;
   const insName=payer==='insurance'?document.getElementById('sl-ins').value:'WALK-IN';
   if(payer==='insurance'&&!insName)return toast('Choose an insurance.',true);
   const noPrice=cart.filter(it=>!(Number(it.unitPrice)>0));
-  if(noPrice.length)return toast('Enter a price for every medicine.',true);
+  if(noPrice.length)return toast('Enter a price for every product.',true);
   const expd=cart.map(it=>getMed(it.medId)).filter(m=>m&&expiryInfo(m).state==='expired');
-  if(expd.length&&!confirm('Warning: this sale includes EXPIRED medicine(s):\n\n'+expd.map(m=>'• '+m.name+' (expired '+fmtD(m.expiry)+')').join('\n')+'\n\nSell anyway?'))return;
+  if(expd.length&&!confirm('Warning: this sale includes EXPIRED product(s):\n\n'+expd.map(m=>'• '+m.name+' (expired '+fmtD(m.expiry)+')').join('\n')+'\n\nSell anyway?'))return;
   // stock check
   const short=cart.filter(it=>{const m=getMed(it.medId);return m&&it.qty>(m.stock||0);});
   if(short.length&&!confirm('Some items exceed available stock. Continue anyway? Stock will go negative.'))return;
@@ -1112,7 +1116,7 @@ async function completeSale(){
     batch.set(saleRef,{date,payer,insurance:insName,coverage:cov,items,total,cost,profit:total-cost,insPortion,patientPortion:patPortion,
       customer:document.getElementById('sl-cust').value.trim(),notes:document.getElementById('sl-notes').value.trim(),
       by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});
-    items.forEach(it=>{batch.update(db.collection('medicines').doc(it.medId),{stock:firebase.firestore.FieldValue.increment(-it.qty)});});
+    items.forEach(it=>{batch.update(db.collection('products').doc(it.medId),{stock:firebase.firestore.FieldValue.increment(-it.qty)});});
     if(patPortion>0){
       const bx=db.collection('bankTx').doc();
       batch.set(bx,{date,type:'credit',amount:patPortion,description:`Sale${payer==='insurance'?' account ('+insName+')':' (cash)'}`,category:'sale_cash',ref:saleRef.id,by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});
@@ -1146,7 +1150,7 @@ async function delSale(id){
   try{
     const batch=db.batch();
     batch.delete(db.collection('sales').doc(id));
-    (s.items||[]).forEach(it=>batch.update(db.collection('medicines').doc(it.medId),{stock:firebase.firestore.FieldValue.increment(it.qty)}));
+    (s.items||[]).forEach(it=>batch.update(db.collection('products').doc(it.medId),{stock:firebase.firestore.FieldValue.increment(it.qty)}));
     const linked=D.bankTx.filter(t=>t.ref===id);
     linked.forEach(t=>batch.delete(db.collection('bankTx').doc(t.id)));
     await batch.commit();toast('Sale deleted, stock restored.');
@@ -1161,10 +1165,10 @@ function renderInventory(){
   const low=meds.filter(m=>(m.stock||0)<=lowLevel(m)&&(m.stock||0)>0).length;
   const out=meds.filter(m=>(m.stock||0)<=0).length;
   if(kp)kp.innerHTML=`
-    <div class="kpi tl"><div class="kpi-label">Medicines</div><div class="kpi-val tlc">${meds.length}</div><div class="kpi-sub">active items</div></div>
+    <div class="kpi tl"><div class="kpi-label">Products</div><div class="kpi-val tlc">${meds.length}</div><div class="kpi-sub">active products</div></div>
     <div class="kpi gr"><div class="kpi-label">Stock Value (cost)</div><div class="kpi-val pos">UGX ${fmt(stockVal)}</div><div class="kpi-sub">at purchase price</div></div>
     <div class="kpi gd"><div class="kpi-label">Low Stock</div><div class="kpi-val gld">${low}</div><div class="kpi-sub">at or below reorder level</div></div>
-    <div class="kpi rd"><div class="kpi-label">Out of Stock</div><div class="kpi-val neg">${out}</div><div class="kpi-sub">need restocking</div></div>`;
+    <div class="kpi rd"><div class="kpi-label">Out of Stock</div><div class="kpi-val neg">${out}</div><div class="kpi-sub">need redeliveriesg</div></div>`;
   const q=(document.getElementById('inv-search').value||'').toLowerCase();
   const cat=document.getElementById('inv-cat').value;
   const flt=document.getElementById('inv-flt').value;
@@ -1177,7 +1181,7 @@ function renderInventory(){
   rows.sort((a,b)=>a.name.localeCompare(b.name));
   const canEdit=can('inventory_edit'),canDel=can('canDelete')||isMD();
   const tb=document.getElementById('inv-body');
-  if(!rows.length){tb.innerHTML=`<tr><td colspan="7" class="empty">${hidden?'No hidden products.':'No products match. Use “+ Add Medicine”.'}</td></tr>`;return;}
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="7" class="empty">${hidden?'No hidden products.':'No products match. Use “+ Add Product”.'}</td></tr>`;return;}
   tb.innerHTML=rows.map(m=>{
     const out=(m.stock||0)<=0,low=(m.stock||0)<=lowLevel(m);
     const ipr=Object.entries(m.insPrices||{}).filter(([k,v])=>v!=null&&v!=='').map(([k,v])=>`${esc(k)} ${fmt(v)}`).join(' · ')||'—';
@@ -1202,8 +1206,8 @@ function renderInventory(){
 }
 async function toggleMedActive(id,act){
   if(!can('inventory_edit'))return toast('No permission.',true);
-  if(!act&&!confirm('Hide this medicine? It will be removed from selling and stock screens but keeps all its history. You can restore it anytime from the “Hidden / inactive” filter.'))return;
-  try{await db.collection('medicines').doc(id).update({active:!!act});toast(act?'Product restored.':'Product hidden.');}catch(e){toast('Error: '+e.message,true);}
+  if(!act&&!confirm('Hide this product? It will be removed from selling and stock screens but keeps all its history. You can restore it anytime from the “Hidden / inactive” filter.'))return;
+  try{await db.collection('products').doc(id).update({active:!!act});toast(act?'Product restored.':'Product hidden.');}catch(e){toast('Error: '+e.message,true);}
 }
 function openMedModal(id){
   if(!can('inventory_edit'))return toast('No permission.',true);
@@ -1227,13 +1231,13 @@ function openMedModal(id){
   document.getElementById('m-supplier').value=m.supplier||'';
   document.getElementById('m-location').value=m.location||'';
   document.getElementById('m-expiry').value=m.expiry||'';
-  document.getElementById('m-stock').disabled=!!id; // edit stock only via Receive Stock to keep an audit trail
+  document.getElementById('m-stock').disabled=!!id; // edit stock only via Receive Delivery to keep an audit trail
   openModal('modal-med');
 }
 async function saveMed(){
   if(!can('inventory_edit'))return toast('No permission.',true);
   const name=document.getElementById('m-name').value.trim();
-  if(!name)return toast('Enter a medicine name.',true);
+  if(!name)return toast('Enter a product name.',true);
   const insPrices={};
   document.querySelectorAll('#m-ins-prices input[data-ins]').forEach(inp=>{const val=inp.value.trim();if(val!=='')insPrices[inp.dataset.ins]=Number(val);});
   const data={name,generic:document.getElementById('m-generic').value.trim(),category:document.getElementById('m-cat').value,
@@ -1241,29 +1245,29 @@ async function saveMed(){
     costPrice:Number(document.getElementById('m-cost').value)||0,pricePrivate:Number(document.getElementById('m-private').value)||0,
     insPrices,supplier:document.getElementById('m-supplier').value.trim(),location:document.getElementById('m-location').value.trim(),expiry:document.getElementById('m-expiry').value||'',active:true};
   try{
-    if(medEditId){await db.collection('medicines').doc(medEditId).update(data);toast('Product updated.');}
-    else{data.stock=Number(document.getElementById('m-stock').value)||0;data.createdAt=Date.now();data.ts=firebase.firestore.FieldValue.serverTimestamp();await db.collection('medicines').add(data);toast('Product added.');}
+    if(medEditId){await db.collection('products').doc(medEditId).update(data);toast('Product updated.');}
+    else{data.stock=Number(document.getElementById('m-stock').value)||0;data.createdAt=Date.now();data.ts=firebase.firestore.FieldValue.serverTimestamp();await db.collection('products').add(data);toast('Product added.');}
     closeModal('modal-med');
   }catch(e){toast('Error: '+e.message,true);}
 }
 async function delMed(id){
   if(!(can('canDelete')||isMD()))return toast('No permission.',true);
-  if(!confirm('Permanently DELETE this medicine?\n\nTip: to simply retire a medicine, use “Hide” instead — it keeps all stock and sales history. Delete is best only for fixing a mistaken entry.'))return;
-  try{await db.collection('medicines').doc(id).delete();toast('Product deleted.');}catch(e){toast('Error: '+e.message,true);}
+  if(!confirm('Permanently DELETE this product?\n\nTip: to simply retire a product, use “Hide” instead — it keeps all stock and sales history. Delete is best only for fixing a mistaken entry.'))return;
+  try{await db.collection('products').doc(id).delete();toast('Product deleted.');}catch(e){toast('Error: '+e.message,true);}
 }
 
 /* STOCK IN */
 function openStockIn(medId){
-  if(!can('stockin'))return toast('No permission.',true);
+  if(!can('deliveries'))return toast('No permission.',true);
   populateDDs();
   document.getElementById('si-date').value=today();
   document.getElementById('si-qty').value='';document.getElementById('si-cost').value='';
   document.getElementById('si-supplier').value='';document.getElementById('si-ref').value='';document.getElementById('si-expiry').value='';
   if(medId){const m=getMed(medId);if(m){document.getElementById('si-med').value=medId;document.getElementById('si-cost').value=m.costPrice||'';document.getElementById('si-supplier').value=m.supplier||'';document.getElementById('si-expiry').value=m.expiry||'';}}
-  openModal('modal-stockin');
+  openModal('modal-deliveries');
 }
 async function saveStockIn(){
-  if(!can('stockin'))return toast('No permission.',true);
+  if(!can('deliveries'))return toast('No permission.',true);
   const medId=document.getElementById('si-med').value;const m=getMed(medId);
   if(!m)return toast('Choose a product.',true);
   const qty=Number(document.getElementById('si-qty').value)||0;
@@ -1280,14 +1284,14 @@ async function saveStockIn(){
     const existing=(Array.isArray(m.batches)&&m.batches.length)?m.batches.slice():((m.stock||0)>0?[{id:'legacy',qty:m.stock||0,expiry:m.expiry||'',cost:m.costPrice||0,received:''}]:[]);
     existing.push({id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),qty,expiry:siExp,cost:unitCost,received:date});
     upd.batches=existing;
-    batch.update(db.collection('medicines').doc(medId),upd);
-    const sir=db.collection('stockin').doc();
+    batch.update(db.collection('products').doc(medId),upd);
+    const sir=db.collection('deliveries').doc();
     batch.set(sir,{date,medId,name:m.name,qty,unitCost,total:qty*unitCost,supplier,ref:document.getElementById('si-ref').value.trim(),by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});
     if(document.getElementById('si-paynow').checked&&qty*unitCost>0){
       const bx=db.collection('bankTx').doc();
-      batch.set(bx,{date,type:'debit',amount:qty*unitCost,description:`Stock purchase: ${m.name} ×${qty}${supplier?' — '+supplier:''}`,category:'stock_purchase',ref:sir.id,by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});
+      batch.set(bx,{date,type:'debit',amount:qty*unitCost,description:`Purchase: ${m.name} ×${qty}${supplier?' — '+supplier:''}`,category:'stock_purchase',ref:sir.id,by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});
     }
-    await batch.commit();toast('✓ Added '+qty+' to stock.');closeModal('modal-stockin');
+    await batch.commit();toast('✓ Added '+qty+' to stock.');closeModal('modal-deliveries');
   }catch(e){toast('Error: '+e.message,true);}
 }
 let dispId=null;
@@ -1314,29 +1318,29 @@ async function disposeStock(){
     const batch=db.batch();
     const upd={stock:firebase.firestore.FieldValue.increment(-qty)};
     if((m.stock||0)-qty<=0)upd.expiry=''; // fully cleared -> drops off the expiry list
-    batch.update(db.collection('medicines').doc(dispId),upd);
+    batch.update(db.collection('products').doc(dispId),upd);
     const ex=db.collection('expenses').doc();
-    batch.set(ex,{date:today(),category:'Stock write-off',amount:qty*cost,vendor:'',desc:`${reason}: ${m.name} ×${qty}`,fromDisposal:true,medId:dispId,by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});
+    batch.set(ex,{date:today(),category:'Write-off',amount:qty*cost,vendor:'',desc:`${reason}: ${m.name} ×${qty}`,fromWriteOff:true,medId:dispId,by:U.user.uid,byName:U.name,createdAt:Date.now(),ts:firebase.firestore.FieldValue.serverTimestamp()});
     await batch.commit();toast('Removed '+qty+' & recorded UGX '+fmt(qty*cost)+' loss.');closeModal('modal-dispose');
   }catch(e){toast('Error: '+e.message,true);}
 }
 function renderStockInList(){
-  const tb=document.getElementById('stockin-body');if(!tb)return;
-  const rows=D.stockin.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,40);
-  if(!rows.length){tb.innerHTML='<tr><td colspan="8" class="empty">No stock received yet.</td></tr>';return;}
+  const tb=document.getElementById('deliveries-body');if(!tb)return;
+  const rows=D.deliveries.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,40);
+  if(!rows.length){tb.innerHTML='<tr><td colspan="8" class="empty">No delivery received yet.</td></tr>';return;}
   const canDel=can('canDelete')||isMD();
-  tb.innerHTML=rows.map(s=>`<tr><td>${fmtD(s.date)}</td><td>${esc(s.name)}</td><td>${s.qty}</td><td>${fmt(s.unitCost)}</td><td style="font-weight:700">${fmt(s.total)}</td><td>${esc(s.supplier||'—')}</td><td style="font-size:11px;color:var(--t2)">${esc(s.byName||'')}</td><td>${canDel?`<button class="btn btn-d sm" onclick="delStockin('${s.id}')">✕</button>`:''}</td></tr>`).join('');
+  tb.innerHTML=rows.map(s=>`<tr><td>${fmtD(s.date)}</td><td>${esc(s.name)}</td><td>${s.qty}</td><td>${fmt(s.unitCost)}</td><td style="font-weight:700">${fmt(s.total)}</td><td>${esc(s.supplier||'—')}</td><td style="font-size:11px;color:var(--t2)">${esc(s.byName||'')}</td><td>${canDel?`<button class="btn btn-d sm" onclick="delDeliveries('${s.id}')">✕</button>`:''}</td></tr>`).join('');
 }
-async function delStockin(id){
+async function delDeliveries(id){
   if(!(can('canDelete')||isMD()))return toast('No permission.',true);
-  const s=D.stockin.find(x=>x.id===id);if(!s)return;
+  const s=D.deliveries.find(x=>x.id===id);if(!s)return;
   const m=getMed(s.medId);
-  const msg=m?`Delete this stock-received entry? It will remove ${s.qty} from "${s.name}" stock (reversing the delivery).`:`Delete this orphaned stock-received entry for "${s.name}"? (The medicine no longer exists, so only the record is removed.)`;
+  const msg=m?`Delete this stock-received entry? It will remove ${s.qty} from "${s.name}" stock (reversing the delivery).`:`Delete this orphaned stock-received entry for "${s.name}"? (The product no longer exists, so only the record is removed.)`;
   if(!confirm(msg))return;
   try{
     const batch=db.batch();
-    if(m)batch.update(db.collection('medicines').doc(s.medId),{stock:firebase.firestore.FieldValue.increment(-Number(s.qty||0))});
-    batch.delete(db.collection('stockin').doc(id));
+    if(m)batch.update(db.collection('products').doc(s.medId),{stock:firebase.firestore.FieldValue.increment(-Number(s.qty||0))});
+    batch.delete(db.collection('deliveries').doc(id));
     (D.bankTx||[]).filter(b=>b.ref===id&&b.category==='stock_purchase').forEach(b=>batch.delete(db.collection('bankTx').doc(b.id)));
     await batch.commit();toast('Stock entry removed.');
   }catch(e){toast('Error: '+e.message,true);}
@@ -1347,7 +1351,7 @@ function openReqModal(){if(!can('requests'))return toast('No permission.',true);
 async function saveReq(){
   if(!can('requests'))return toast('No permission.',true);
   const name=document.getElementById('rq-name').value.trim();
-  if(!name)return toast('Enter the medicine name.',true);
+  if(!name)return toast('Enter the product name.',true);
   const notes=document.getElementById('rq-notes').value.trim();
   const existing=D.requests.find(r=>r.name.toLowerCase()===name.toLowerCase()&&r.status!=='stocked');
   try{
@@ -1362,7 +1366,7 @@ async function delReq(id){if(!(can('requests')&&(can('canDelete')||isMD()||true)
 function renderRequests(){
   const tb=document.getElementById('req-body');if(!tb)return;
   const rows=D.requests.slice().sort((a,b)=>(b.count||0)-(a.count||0));
-  if(!rows.length){tb.innerHTML='<tr><td colspan="6" class="empty">No requested medicines logged yet.</td></tr>';return;}
+  if(!rows.length){tb.innerHTML='<tr><td colspan="6" class="empty">No requested products logged yet.</td></tr>';return;}
   const editable=can('requests');
   tb.innerHTML=rows.map(r=>{
     const stBadge=r.status==='stocked'?'<span class="bd bg-g">Stocked</span>':r.status==='ordered'?'<span class="bd bg-b">Ordered</span>':'<span class="bd bg-o">Pending</span>';
@@ -1459,7 +1463,7 @@ function exportClaim(asCsv){
   if(to)sales=sales.filter(s=>s.date<=to);
   sales.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.createdAt||0)-(b.createdAt||0));
   if(!sales.length)return toast('No insurance sales match those filters.',true);
-  // build one row per medicine line
+  // build one row per product line
   const rows=[];let n=0;
   let tTot=0,tIns=0,tPat=0;
   sales.forEach(s=>{
@@ -1474,7 +1478,7 @@ function exportClaim(asCsv){
         'Date':s.date,
         'Patient':s.customer||'—',
         'Insurer':s.insurance,
-        'Medicine':it.name,
+        'Product':it.name,
         'Qty':it.qty,
         'Unit Price (UGX)':it.unitPrice,
         'Total (UGX)':line,
@@ -1484,11 +1488,11 @@ function exportClaim(asCsv){
     });
   });
   // normalise the % column headers (coverage can vary per sale) -> use generic headers
-  const header=['No','Date','Patient','Insurer','Medicine','Qty','Unit Price (UGX)','Total (UGX)','Insurance Share (UGX)','Patient Co-pay (UGX)'];
+  const header=['No','Date','Patient','Insurer','Product','Qty','Unit Price (UGX)','Total (UGX)','Insurance Share (UGX)','Patient Co-pay (UGX)'];
   const data=rows.map(r=>{
     const insKey=Object.keys(r).find(k=>k.startsWith('Insurance '));
     const patKey=Object.keys(r).find(k=>k.startsWith('Patient '));
-    return [r['No'],r['Date'],r['Patient'],r['Insurer'],r['Medicine'],r['Qty'],r['Unit Price (UGX)'],r['Total (UGX)'],r[insKey],r[patKey]];
+    return [r['No'],r['Date'],r['Patient'],r['Insurer'],r['Product'],r['Qty'],r['Unit Price (UGX)'],r['Total (UGX)'],r[insKey],r[patKey]];
   });
   const title='Mwendo Foods Distributors Ltd — Insurance Claim';
   const sub=(ins||'All insurers')+'   |   '+(from||'start')+' to '+(to||'today');
@@ -1671,9 +1675,9 @@ function renderDash(){
   const all=[
     ...D.sales.slice(0,12).map(s=>({date:s.date,t:'sale',desc:`Sale — ${s.payer==='insurance'?s.insurance:'Walk-in'}`,amt:s.total})),
     ...D.exps.slice(0,12).map(e=>({date:e.date,t:'exp',desc:`Expense — ${e.category}`,amt:e.amount})),
-    ...D.stockin.slice(0,12).map(s=>({date:s.date,t:'stock',desc:`Stock in — ${s.name} ×${s.qty}`,amt:s.total}))
+    ...D.deliveries.slice(0,12).map(s=>({date:s.date,t:'stock',desc:`Delivery — ${s.name} ×${s.qty}`,amt:s.total}))
   ].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,15);
-  document.getElementById('dash-recent').innerHTML=all.length?all.map(x=>`<tr><td>${fmtD(x.date)}</td><td>${x.t==='sale'?'<span class="bd bg-g">Sale</span>':x.t==='exp'?'<span class="bd bg-r">Expense</span>':'<span class="bd bg-o">Stock In</span>'}</td><td>${esc(x.desc)}</td><td style="font-weight:700;color:${x.t!=='sale'?'var(--err)':'inherit'}">${fmt(x.amt)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">No activity yet.</td></tr>';
+  document.getElementById('dash-recent').innerHTML=all.length?all.map(x=>`<tr><td>${fmtD(x.date)}</td><td>${x.t==='sale'?'<span class="bd bg-g">Sale</span>':x.t==='exp'?'<span class="bd bg-r">Expense</span>':'<span class="bd bg-o">Delivery</span>'}</td><td>${esc(x.desc)}</td><td style="font-weight:700;color:${x.t!=='sale'?'var(--err)':'inherit'}">${fmt(x.amt)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">No activity yet.</td></tr>';
 
   renderDashCharts();
 }
@@ -1784,7 +1788,7 @@ function renderPermMatrix(){
 async function setPerm(role,feat,on){if(!isMD())return;if(!D.settings.permissions[role])D.settings.permissions[role]={...DFLT_PERMS[role]};D.settings.permissions[role][feat]=on?1:0;try{await db.collection('permissions').doc(role).set({[feat]:on?1:0},{merge:true});applyTabVisibility();toast('Permission updated.');}catch(e){toast('Error: '+e.message,true);}}
 
 function exportAll(){
-  const data={exportedAt:new Date().toISOString(),medicines:D.meds,sales:D.sales,stockin:D.stockin,requests:D.requests,expenses:D.exps,factures:D.facs,bankTx:D.bankTx,settings:D.settings};
+  const data={exportedAt:new Date().toISOString(),products:D.meds,sales:D.sales,deliveries:D.deliveries,requests:D.requests,expenses:D.exps,factures:D.facs,bankTx:D.bankTx,settings:D.settings};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mwendo-backup-'+today()+'.json';a.click();
 }
@@ -1947,11 +1951,11 @@ const MWENDO_PRODUCTS=[
 
 async function loadDefaultProducts(){
   if(!db)return;
-  const existing=await db.collection('medicines').limit(1).get();
+  const existing=await db.collection('products').limit(1).get();
   if(!existing.empty)return; // already has products
   const batch=db.batch();
   MWENDO_PRODUCTS.forEach(p=>{
-    const ref=db.collection('medicines').doc();
+    const ref=db.collection('products').doc();
     batch.set(ref,{...p,stock:0,insPrices:{},active:true,createdAt:Date.now()});
   });
   await batch.commit();
@@ -1964,6 +1968,16 @@ async function loadDefaultProducts(){
   const cfg=KAGO_CFG||(stored?JSON.parse(stored):null);
   if(cfg){initFB(cfg);}else{show('screen-setup');}
 })();
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/mwendo-distributors/sw.js')
+      .then(r => console.log('SW registered:', r.scope))
+      .catch(e => console.log('SW error:', e));
+  });
+}
 </script>
 </body>
 </html>
